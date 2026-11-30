@@ -66,6 +66,23 @@ export function vrCameraFromSwell(dampedHeave, { max = VR_SWELL_HEAVE_MAX } = {}
   const h = Number.isFinite(dampedHeave) ? dampedHeave : 0;
   return { pitch: 0, roll: 0, heave: h < -max ? -max : h > max ? max : h };
 }
+// Where the headset's feet stand on the yacht in the Worldbearer fight: a short way toward the bow, on the
+// centreline, on a low deck. Pitch and roll stay 0; only camHeave (already damped and capped) is added to Y.
+export const DRAGON_XR = Object.freeze({ ahead: 0.4, side: 0, floor: 0.55 });
+export function dragonXrRigPose(B, stand = DRAGON_XR) {
+  const h = B.h || 0, fx = -Math.sin(h), fz = Math.cos(h);
+  const rideY = B.rideY !== undefined ? B.rideY : (B.y || 0);
+  const camHeave = B.camHeave || 0;
+  const ahead = stand.ahead || 0, side = stand.side || 0, floor = stand.floor || 0;
+  return {
+    x: B.x + fx * ahead + Math.cos(h) * side,
+    y: rideY + floor + camHeave,
+    z: B.z + fz * ahead + Math.sin(h) * side,
+    pitch: 0,
+    roll: 0,
+    yaw: Math.PI - h,
+  };
+}
 // Shortest gap from the player to a body cylinder, a crystal, or the head. Body uses the same
 // horizontal circles as keepOut; crystals and the head are points.
 export function minBossGap(body, crystals, head, px, py, pz) {

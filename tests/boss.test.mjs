@@ -5,7 +5,7 @@
 // There is no ammo or flare stock. Hull is the rationed resource. The cannon draws from a fixed shell pool.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Boss, dragonCourse, bossSettings, BOSS, autoBoss, swimPose, CRYSTALS, SWELL, crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, VR_SWELL_SCALE, VR_SWELL_HEAVE_MAX, PLAYER_CLEARANCE, minBossGap, bossClearanceShift } from '../src/sim/boss.mjs';
+import { Boss, dragonCourse, bossSettings, BOSS, autoBoss, swimPose, CRYSTALS, SWELL, crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, VR_SWELL_SCALE, VR_SWELL_HEAVE_MAX, PLAYER_CLEARANCE, minBossGap, bossClearanceShift, DRAGON_XR, dragonXrRigPose } from '../src/sim/boss.mjs';
 import { Race } from '../src/sim/race-sim.mjs';
 import { trace, traceBody, assertSameTrace, matchFixture, tickBound, secondsTicks, BUCKET_TICKS } from './sim-trace.mjs';
 
@@ -241,4 +241,40 @@ test('boss parts stay at least 1.3 m from the player across a sampled fight, and
   const crystals = C.crystals.map((c) => ({ x: c.x + shift.x, y: (c.y || 0) + shift.y, z: c.z + shift.z }));
   const head = { x: C.head.x + shift.x, y: C.head.y + shift.y, z: C.head.z + shift.z };
   assert.ok(minBossGap(moved, crystals, head, inside.x, inside.y, inside.z) + 1e-9 >= PLAYER_CLEARANCE);
+});
+
+test('the Worldbearer XR rig keeps a fixed horizon and only the damped heave', () => {
+  const boat = { x: 10, y: 0.8, z: -4, h: 0.3, rideY: 0.8, camHeave: VR_SWELL_HEAVE_MAX };
+  const p = dragonXrRigPose(boat, DRAGON_XR);
+  assert.equal(p.pitch, 0);
+  assert.equal(p.roll, 0);
+  assert.equal(p.yaw, Math.PI - boat.h);
+  assert.ok(Math.abs(p.y - (boat.rideY + DRAGON_XR.floor + VR_SWELL_HEAVE_MAX)) < 1e-12);
+  const cap = vrCameraFromSwell(SWELL.height);
+  const high = dragonXrRigPose({ ...boat, camHeave: cap.heave }, DRAGON_XR);
+  assert.equal(high.pitch, 0);
+  assert.equal(high.roll, 0);
+  assert.ok(high.y - boat.rideY - DRAGON_XR.floor <= VR_SWELL_HEAVE_MAX + 1e-12);
+});
+
+test('the dragon level exposes the shared WebXR entry, and a session uses the rig clearance point', async () => {
+  const { readFileSync } = await import('node:fs');
+  const main = readFileSync(new URL('../src/main.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../css/game.css', import.meta.url), 'utf8');
+  assert.match(main, /const dragonOn = /);
+  assert.match(main, /const xrLevelOn = \(\) => deckOn\(\) \|\| dragonOn\(\)/);
+  assert.match(main, /if \(XR\.on \|\| !XR\.ok \|\| !xrLevelOn\(\)\) return/);
+  assert.match(main, /askXr\(\);/);
+  assert.match(main, /classList\.add\('rescue', 'dragon'\)/);
+  assert.match(main, /F\.kind !== 'deck' && F\.kind !== 'boss'/);
+  assert.match(css, /#hud:not\(\.deck\):not\(\.dragon\) #h-vr/);
+  const course = dragonCourse();
+  const race = new Race(bossSettings(course), course);
+  const B = new Boss(race, { difficulty: 'normal', seed: 9 });
+  race.step(0, 0, 0); B.step();
+  const rig = dragonXrRigPose({ x: B.me.x, y: B.me.y || 0, z: B.me.z, h: B.me.h, rideY: B.me.y || 0, camHeave: 0 }, DRAGON_XR);
+  const gap = minBossGap(B.body, B.crystals, B.head, rig.x, rig.y, rig.z);
+  assert.ok(gap + 1e-9 >= PLAYER_CLEARANCE, `rig gap ${gap}`);
+  const shift = bossClearanceShift(B.body, B.crystals, B.head, rig.x, rig.y, rig.z);
+  assert.equal(shift.pushed, false);
 });

@@ -330,7 +330,7 @@ pre { text-align: left; white-space: pre-wrap; word-break: break-word; font-size
   #hud.deck #deck-count.on { left: auto; right: calc(12px + var(--sr)); top: 42%; transform: none; }
   #hud.deck #h-count { top: 46%; font-size: 48px; }
 }
-#h-vr { color: #fff; font-weight: 900; font-size: 15px; letter-spacing: 0.04em; border-color: #ffc24a; } #hud:not(.deck) #h-vr { display: none; }
+#h-vr { color: #fff; font-weight: 900; font-size: 15px; letter-spacing: 0.04em; border-color: #ffc24a; } #hud:not(.deck):not(.dragon) #h-vr { display: none; }
 #hud.deck #deck-cross { display: block; } #hud.deck #h-msg { top: 23%; font-size: 20px; }
 #hud.deck #bb-hp { display: none; }
 #h-flare { display: none; position: absolute; right: calc(20px + var(--sr)); bottom: calc(18px + var(--sb)); width: 92px; height: 92px; border-radius: 50%; border: 3px solid rgba(255, 120, 100, 0.6); background: rgba(60, 12, 8, 0.55); color: #ffb0a0; font-weight: 900; letter-spacing: 0.06em; pointer-events: auto; flex-direction: column; align-items: center; justify-content: center; opacity: 0.8; }

@@ -57,6 +57,7 @@ class Stage {
   constructor() {
     this.boats = []; this.calls = []; this.tierKey = 'mid'; this.scale = 1; this.dash = { set() {} };
     this.rescueView = { ready: true }; this.rescueLoad = Promise.resolve(true);
+    this.bossView = { ready: true, async load() { return true; } };
     this.renderer = { setAnimationLoop() {} };
     this.xrInput = { fire: false, flare: false, hand: 0, pulls: 0 };
   }
@@ -405,6 +406,41 @@ test('headset enter and trigger-again keep Coastal Run in deck mode', async () =
   assert.equal(h.G.sel.level, deck.HAWK.key);
   assert.equal(h.G.run.mode, 'deck');
   assert.equal(h.G.rescue.kind, 'deck');
+  assert.notEqual(h.G.rescue, again);
+});
+
+
+test('headset enter and trigger-again keep the Worldbearer fight on the dragon level', async () => {
+  const h = await createGame({ edition: 'crest' });
+  await h.start();
+  h.G.sel.mode = 'rescue'; h.G.sel.level = boss.DRAGON.key;
+  await h.G.startRace();
+  assert.equal(h.G.run.mode, 'boss');
+  assert.equal(h.G.rescue.kind, 'boss');
+  assert.equal(h.G.sel.level, boss.DRAGON.key);
+  assert.equal(h.get('hud').classList.contains('dragon'), true);
+  assert.ok(h.get('h-vr'), 'the shared VR button is on the page');
+  const fight = h.G.rescue;
+  fight.over = true;
+  h.G.xr.overAt = performance.now() - 3000; h.G.xr.pulls = 0; h.G.stage.xrInput.pulls = 1;
+  h.G.sel.mode = 'rescue'; h.G.sel.level = rescue.ARENA.key;
+  await h.xrAgain();
+  assert.equal(h.G.sel.mode, 'rescue');
+  assert.equal(h.G.sel.level, boss.DRAGON.key);
+  assert.equal(h.G.run.mode, 'boss');
+  assert.equal(h.G.rescue.kind, 'boss');
+  assert.notEqual(h.G.rescue, fight);
+  const again = h.G.rescue;
+  h.G.sel.mode = 'rescue'; h.G.sel.level = rescue.ARENA.key;
+  h.G.xr.ok = true; h.G.xr.on = false;
+  h.navigator.xr = { requestSession: async () => ({ addEventListener() {} }) };
+  await h.enterXr();
+  assert.equal(h.G.xr.on, true);
+  assert.equal(h.G.stage.xr, true);
+  assert.equal(h.G.sel.mode, 'rescue');
+  assert.equal(h.G.sel.level, boss.DRAGON.key);
+  assert.equal(h.G.run.mode, 'boss');
+  assert.equal(h.G.rescue.kind, 'boss');
   assert.notEqual(h.G.rescue, again);
 });
 

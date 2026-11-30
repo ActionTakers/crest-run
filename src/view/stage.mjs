@@ -3,7 +3,7 @@
 // shows it, interpolated between the last two physics steps so the picture is smooth at any frame rate.
 // Written 2026-11-13 by the yacht project session.
 import * as THREE from 'three';
-import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell } from '../sim/boss.mjs?v=03fa7436';
+import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, DRAGON_XR } from '../sim/boss.mjs?v=03fa7436';
 import * as W from '../sim/waves.mjs?v=03fa7436';
 import { pointInto, wrapA } from '../sim/courses.mjs?v=03fa7436';
 import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=03fa7436';
@@ -389,7 +389,8 @@ export class Stage {
           const cam = vrCameraFromSwell(this._vrHeave);
           B.camHeave = cam.heave; B.camPitch = 0; B.camRoll = 0;
         }
-      } else this._vrHeave = 0;
+        B.xrStand = DRAGON_XR;
+      } else { this._vrHeave = 0; B.xrStand = null; }
       // far from the camera the shader flattens the sea: lower the boat by the part of the wave that is no longer drawn
       const f = sea.fadeAt(B.x, B.z), yv = B.y - (1 - f) * (Number.isNaN(b.hull) ? 0 : b.hull);
       B.vis.setPose(B.x, yv, B.z, B.h, B.pitch * (0.3 + 0.7 * f), B.roll * (0.3 + 0.7 * f), P.draft);

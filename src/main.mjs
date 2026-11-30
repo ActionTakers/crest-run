@@ -56,7 +56,7 @@ import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encode
 import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=03fa7436';
 import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale } from './sim/boss.mjs?v=03fa7436';
 import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=03fa7436';
-import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep } from './sim/deck.mjs?v=03fa7436';
+import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep, thumbstickX } from './sim/deck.mjs?v=03fa7436';
 import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=03fa7436';
 import { makeVoyage, bayCourse, voyageSettings, voyageChoices, VOYAGES, VOYAGES_READY as VOYAGE_KEYS } from './sim/voyages.mjs?v=03fa7436';
 const VOYAGES_READY_ALL = VOYAGE_KEYS;
@@ -139,6 +139,7 @@ function show(name) {
   const racing = name === 'race';
   E.hud.classList.toggle('hidden', !(racing && G.hudOn)); E.play.classList.toggle('hidden', !racing);
   E.hud.classList.toggle('deck', !!G.rescue && G.rescue.kind === 'deck');   // the level on the deck has its own controls: a crosshair and a flare button
+  E.hud.classList.toggle('dragon', !!G.rescue && G.rescue.kind === 'boss');  // The Worldbearer: same VR button as Iron Hawk
   E.toast.classList.toggle('race', racing);       // in a race notes sit under the clock, clear of speed and boost (P4)
 }
 let toastT = null;
@@ -259,8 +260,10 @@ function deckLive() { return G.sel.mode === 'deck' || (G.run && G.run.mode === '
 function restartCurrent() {
   G.paused = false;
   if (deckLive()) { G.sel.mode = 'deck'; G.sel.level = HAWK.key; }
+  else if (dragonLive()) { G.sel.mode = 'rescue'; G.sel.level = DRAGON.key; }
   return startRace();
 }
+function dragonLive() { return (G.sel.mode === 'rescue' && G.sel.level === DRAGON.key) || (G.run && G.run.mode === 'boss') || (G.rescue && G.rescue.kind === 'boss'); }
 // ---------- a race the player steers ----------
 function startRace() {
   if (BAY_GAME && G.sel.mode !== 'sailing') {
@@ -454,7 +457,8 @@ async function startBoss() {
     // the boss: one of the crew, another every time; a film waits for the models, a player does not
     const ready = Promise.all([stage.setBoats([G.sel.boat]), stage.setSkippers([OWNER]), stage.setBoss(boss, crewFor(G.save.stats.rescues || 0, 1, 8)[0])]); if (G.film) await ready;
     stage.setCameraMode('chase'); controls.releaseAll();
-    E.hud.classList.remove('final', 'bossfight'); E.hud.classList.add('rescue'); $('h-of').textContent = '/' + boss.total; E.place.textContent = '0'; E.count.textContent = ''; E.warn.style.display = 'none';
+    askXr();
+    E.hud.classList.remove('final', 'bossfight', 'deck'); E.hud.classList.add('rescue', 'dragon'); $('h-of').textContent = '/' + boss.total; E.place.textContent = '0'; E.count.textContent = ''; E.warn.style.display = 'none';
     for (const k of Object.keys(H)) H[k] = null;
     clearTimeout(msgT); E.msg.className = ''; msgPri = 0; msgUntil = 0;
     E.prog.querySelectorAll('i.rv').forEach((e) => e.remove());
@@ -606,6 +610,8 @@ function paintLevi(race, run, dt, me) {
 // bar fires, F sends a flare, Q and E step one lane. A and D stay on the gun. ----------
 const DK = { ay: 0, ap: 0.12, fire: false, flare: false, id: null, x: 0, y: 0, touched: false, lane: 0, swipe: null, stickArmed: true, tiltHeld: false, keys: { left: false, right: false, up: false, down: false, fire: false } };
 const deckOn = () => !!G.rescue && G.rescue.kind === 'deck' && G.mode === 'race';
+const dragonOn = () => !!G.rescue && G.rescue.kind === 'boss' && G.mode === 'race';
+const xrLevelOn = () => deckOn() || dragonOn();
 const DECK_KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'fire' };
 function deckKey(code, down) {
   if (code === 'KeyF') { if (down) DK.flare = true; return true; }
@@ -624,6 +630,17 @@ function pollDeckStick() {
   const r = xrStickStep(xrSources(), DK.stickArmed, DK.lane);
   DK.stickArmed = r.armed;
   if (r.step) DK.lane = r.lane;
+}
+// Worldbearer: the same stick steers the yacht (analog, with a small deadzone). No extra allocations beyond xrSources().
+function pollDragonStick() {
+  if (!XR.on || !dragonOn()) { XR.steer = null; return; }
+  let x = null;
+  for (const src of xrSources()) {
+    const v = thumbstickX(src && src.gamepad && src.gamepad.axes);
+    if (v === null) continue;
+    if (x === null || Math.abs(v) > Math.abs(x)) x = v;
+  }
+  XR.steer = x === null ? null : (Math.abs(x) < 0.12 ? 0 : (x < -1 ? -1 : x > 1 ? 1 : x));
 }
 // tilt owns the lane only while the phone is actually tipped. A level phone keeps a swipe. Coming back to level returns to the middle.
 function applyDeckLane(F) {
@@ -672,24 +689,24 @@ function deckPointer(kind, e) {
   else if (kind === 'move' && e.pointerId === DK.id) { const k = 1.7 / Math.max(240, window.innerHeight); DK.ay = wrapA(DK.ay + (e.clientX - DK.x) * k); DK.ap = clamp(DK.ap - (e.clientY - DK.y) * k, HAWK.aim.down, HAWK.aim.up); DK.x = e.clientX; DK.y = e.clientY; }
   else if (kind === 'up' && e.pointerId === DK.id) { DK.id = null; DK.fire = false; }
 }
-// ---- the headset (WebXR): a VR button on this level, where the browser offers an immersive session. In it the frame loop
-// runs on the headset's clock, nothing pauses the game, the hand's controller aims and its trigger fires. NOT TRIED in a
-// headset on this PC: the first try is the owner's. ----
+// ---- the headset (WebXR): a VR button on Iron Hawk and on The Worldbearer, where the browser offers an immersive session.
+// In it the frame loop runs on the headset's clock, nothing pauses the game. On the deck the hand aims and its trigger fires;
+// on the dragon fight the thumbstick steers. NOT TRIED in a headset on this PC: the first try is the owner's. ----
 const XR = { ok: false, on: false, session: null, pulls: 0, overAt: 0 }; G.xr = XR;
 // (asked once, when this level first starts: asked at every page start it cost the first seconds their smoothness on the PC of the tests)
 function askXr() { if (XR.asked || !navigator.xr || !navigator.xr.isSessionSupported) return; XR.asked = true; navigator.xr.isSessionSupported('immersive-vr').then((ok) => { XR.ok = !!ok; $('h-vr').classList.toggle('hidden', !XR.ok); }).catch(() => {}); }
 async function enterXr() {
-  if (XR.on || !XR.ok || !deckOn()) return;
+  if (XR.on || !XR.ok || !xrLevelOn()) return;
   try {
     const session = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'] });
     XR.session = session; XR.on = true; session.addEventListener('end', leaveXr);
     last = null; stage.renderer.setAnimationLoop(frame); await stage.enterXr(session);   // the loop is handed over BEFORE the session starts: the renderer then stops its page loop by itself (handed over after, two loops ran at once: the smoke test's part l found it)
-    G.paused = false; restartCurrent();                        // the fight begins again, in the headset, still Coastal Run: Iron Hawk
+    G.paused = false; restartCurrent();                        // the fight begins again in the headset (Iron Hawk or The Worldbearer)
   } catch (e) { const was = XR.on; XR.on = false; XR.session = null; if (was) { stage.renderer.setAnimationLoop(null); stage.exitXr(); last = null; requestAnimationFrame(frame); } toast('The headset did not start: ' + String((e && e.message) || e).slice(0, 80), 6000); }
 }
 function leaveXr() { if (!XR.on) return; XR.on = false; XR.session = null; stage.renderer.setAnimationLoop(null); stage.exitXr(); last = null; G.dirty = true; requestAnimationFrame(frame); }
 // after a fight in the headset no results screen can be seen there: a new pull of the trigger, two and a half seconds on, starts it again
-function xrAgain() { const F = G.rescue; if (!F || F.kind !== 'deck' || !F.over || stage.xrInput.pulls === XR.pulls || performance.now() - XR.overAt < 2500 || G.rescueStarting) return; XR.pulls = stage.xrInput.pulls; restartCurrent(); }
+function xrAgain() { const F = G.rescue; if (!F || (F.kind !== 'deck' && F.kind !== 'boss') || !F.over || stage.xrInput.pulls === XR.pulls || performance.now() - XR.overAt < 2500 || G.rescueStarting) return; XR.pulls = stage.xrInput.pulls; restartCurrent(); }
 // one step of the fight's input: the computer's gunner (tests and film), or the player's hand
 function deckInput(F) {
   if (!G.auto) applyDeckLane(F);
@@ -1193,7 +1210,7 @@ function onRescueEvent(e) {
     case 'throw': sound.sfx('alarm'); break;
     case 'fire': if (e.hit) { sound.sfx('ram'); hudMsg(`HIT: HULL ${Math.max(0, e.hull)} OF ${FIGHT.hull}`, 'bad', 4); pulse(E.edge, 'hit'); } else sound.sfx('splash'); break;
     case 'crystal': sound.sfx(e.broken ? 'sunk' : 'hit'); if (e.broken) { hudMsg(e.left ? `CRYSTAL BROKEN: ${e.left} LEFT` : 'THE LAST CRYSTAL IS BROKEN', 'good', 4); pulse(E.place, 'up'); pulse(E.boost, 'tick'); } break;
-    case 'bossEnd': sound.sfx(e.won ? 'finish' : 'miss'); hudMsg(e.won ? 'THE BOSS IS BEATEN' : e.hull <= 0 ? 'YOUR YACHT IS SUNK' : 'TIME IS UP', e.won ? 'good' : 'bad', 5, true); G.resultsAt = performance.now() + 3000; stage.setCameraMode('orbit'); break;
+    case 'bossEnd': XR.pulls = stage.xrInput.pulls; XR.overAt = performance.now(); sound.sfx(e.won ? 'finish' : 'miss'); hudMsg(e.won ? 'THE BOSS IS BEATEN' : e.hull <= 0 ? 'YOUR YACHT IS SUNK' : 'TIME IS UP', e.won ? 'good' : 'bad', 5, true); G.resultsAt = performance.now() + 3000; if (!XR.on) stage.setCameraMode('orbit'); break;
     default: return false;
   }
   return true;
@@ -1544,7 +1561,10 @@ function stepRace(race, run) {
     race.events.length = 0; return;
   }
   if (G.auto || (G.rescue && G.rescue.handover && !G.rescue.over)) { if (G.rescue) G.rescue.pilot(AUTO); else race.drive(race.boats[race.player], AUTO); race.step(AUTO.steer, AUTO.brake, AUTO.boost); }
-  else race.step(controls.steer, controls.brake, controls.boost);
+  else {
+    const xrSteer = (XR.on && dragonOn() && Number.isFinite(XR.steer)) ? XR.steer : null;
+    race.step(xrSteer !== null ? xrSteer : controls.steer, controls.brake, controls.boost);
+  }
   if (G.rescue && G.rescue.kind === 'deck') deckInput(G.rescue);
   syncBossSwell(); if (G.rescue) G.rescue.step();
   if (G.rescue && G.rescue.kind === 'deck' && G.rescue.laneMoving) feedback.comfort(0.58, performance.now());
@@ -1611,7 +1631,7 @@ function pollPad() {
 }
 function frame(ts) {
   if (!G.film && !XR.on) requestAnimationFrame(frame);          // in the headset the renderer calls this, on the headset's clock
-  if (XR.on) { xrAgain(); pollDeckStick(); }
+  if (XR.on) { xrAgain(); pollDeckStick(); pollDragonStick(); }
   pollPad();
   // The shore is the page until Play. The film in the hero is the motion; the sea waits.
   if (!G.film && !XR.on && $('site') && !document.body.classList.contains('in-game')) return;
