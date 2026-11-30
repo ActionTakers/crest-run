@@ -5,8 +5,8 @@
 // There is no ammo or flare stock. Hull is the rationed resource. The cannon draws from a fixed shell pool.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Boss, dragonCourse, bossSettings, BOSS, autoBoss, swimPose, CRYSTALS, SWELL, crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, VR_SWELL_SCALE, VR_SWELL_HEAVE_MAX, PLAYER_CLEARANCE, minBossGap, bossClearanceShift, DRAGON_XR, dragonXrRigPose } from '../src/sim/boss.mjs';
-import { Race } from '../src/sim/race-sim.mjs';
+import { Boss, dragonCourse, bossSettings, BOSS, autoBoss, swimPose, CRYSTALS, SWELL, crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, VR_SWELL_SCALE, VR_SWELL_HEAVE_MAX, PLAYER_CLEARANCE, minBossGap, bossClearanceShift, DRAGON_XR, dragonXrRigPose, dampedRideY, XR_RIDE_Y_SCALE, XR_HEAD_Y_AMP_MAX } from '../src/sim/boss.mjs';
+import { Race, DT } from '../src/sim/race-sim.mjs';
 import { trace, traceBody, assertSameTrace, matchFixture, tickBound, secondsTicks, BUCKET_TICKS } from './sim-trace.mjs';
 
 const FIXTURE = new URL('./fixtures/boss-replay.json', import.meta.url);
@@ -249,12 +249,12 @@ test('the Worldbearer XR rig keeps a fixed horizon and only the damped heave', (
   assert.equal(p.pitch, 0);
   assert.equal(p.roll, 0);
   assert.equal(p.yaw, Math.PI - boat.h);
-  assert.ok(Math.abs(p.y - (boat.rideY + DRAGON_XR.floor + VR_SWELL_HEAVE_MAX)) < 1e-12);
+  assert.ok(Math.abs(p.y - (dampedRideY(boat.rideY) + DRAGON_XR.floor + VR_SWELL_HEAVE_MAX)) < 1e-12);
   const cap = vrCameraFromSwell(SWELL.height);
   const high = dragonXrRigPose({ ...boat, camHeave: cap.heave }, DRAGON_XR);
   assert.equal(high.pitch, 0);
   assert.equal(high.roll, 0);
-  assert.ok(high.y - boat.rideY - DRAGON_XR.floor <= VR_SWELL_HEAVE_MAX + 1e-12);
+  assert.ok(high.y - dampedRideY(boat.rideY) - DRAGON_XR.floor <= VR_SWELL_HEAVE_MAX + 1e-12);
 });
 
 test('the dragon level exposes the shared WebXR entry, and a session uses the rig clearance point', async () => {
@@ -277,4 +277,35 @@ test('the dragon level exposes the shared WebXR entry, and a session uses the ri
   assert.ok(gap + 1e-9 >= PLAYER_CLEARANCE, `rig gap ${gap}`);
   const shift = bossClearanceShift(B.body, B.crystals, B.head, rig.x, rig.y, rig.z);
   assert.equal(shift.pushed, false);
+});
+
+test('in Comfort, the Worldbearer XR rig Y vertical amplitude stays within the damped bound', () => {
+  assert.equal(XR_RIDE_Y_SCALE, 0.35);
+  const course = dragonCourse();
+  const race = new Race(bossSettings(course), course);
+  const B = new Boss(race, { difficulty: 'normal', seed: 9 });
+  B.swellScale = swellComfortScale({ xr: true, comfort: 'on' });
+  const inp = { steer: 0, brake: 0, boost: 0 };
+  const ticks = Math.round(60 / DT);
+  let camH = 0, minY = Infinity, maxY = -Infinity, minRide = Infinity, maxRide = -Infinity;
+  for (let i = 0; i < ticks && !B.over; i++) {
+    B.pilot(inp);
+    race.step(inp.steer, inp.brake, inp.boost);
+    B.step();
+    race.events.length = 0;
+    const b = B.me;
+    const rideY = b.y || 0;
+    const sY = crestAt(b.x, b.z, B.pose, race.lapT) * B.swellScale;
+    camH = dampVrHeave(camH, sY, DT);
+    const cam = vrCameraFromSwell(camH);
+    const p = dragonXrRigPose({ x: b.x, y: rideY, z: b.z, h: b.h, rideY, camHeave: cam.heave }, DRAGON_XR);
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+    if (rideY < minRide) minRide = rideY;
+    if (rideY > maxRide) maxRide = rideY;
+  }
+  const amp = (maxY - minY) / 2;
+  const rideAmp = (maxRide - minRide) / 2;
+  assert.ok(rideAmp > 0.2, `base rideY should carry wave motion, half-amp ${rideAmp}`);
+  assert.ok(amp <= XR_HEAD_Y_AMP_MAX + 1e-12, `Comfort rig-Y half-amp ${amp} m exceeds ${XR_HEAD_Y_AMP_MAX} m (p2p ${maxY - minY} m)`);
 });

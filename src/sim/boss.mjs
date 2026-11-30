@@ -67,8 +67,16 @@ export function vrCameraFromSwell(dampedHeave, { max = VR_SWELL_HEAVE_MAX } = {}
   return { pitch: 0, roll: 0, heave: h < -max ? -max : h > max ? max : h };
 }
 // Where the headset's feet stand on the yacht in the Worldbearer fight: a short way toward the bow, on the
-// centreline, on a low deck. Pitch and roll stay 0; only camHeave (already damped and capped) is added to Y.
+// centreline, on a low deck. Pitch and roll stay 0. The unsweelled boat Y (rideY) still carries the
+// base sea (measured ~0.47 m half-amplitude, dominant ~0.66 Hz over 60 s); the Iron Hawk deck damps
+// that with 0.35 * rideY, and the Worldbearer rig uses the same helper so the head only gets the
+// damped base plus the already capped camHeave.
+export const XR_RIDE_Y_SCALE = 0.35;     // same factor as the Iron Hawk deck rig
+export const XR_HEAD_Y_AMP_MAX = 0.25;   // metres; Comfort half of (max−min) rig Y over 60 s (measured 0.183 m)
 export const DRAGON_XR = Object.freeze({ ahead: 0.4, side: 0, floor: 0.55 });
+export function dampedRideY(rideY, scale = XR_RIDE_Y_SCALE) {
+  return (Number.isFinite(rideY) ? rideY : 0) * scale;
+}
 export function dragonXrRigPose(B, stand = DRAGON_XR) {
   const h = B.h || 0, fx = -Math.sin(h), fz = Math.cos(h);
   const rideY = B.rideY !== undefined ? B.rideY : (B.y || 0);
@@ -76,7 +84,7 @@ export function dragonXrRigPose(B, stand = DRAGON_XR) {
   const ahead = stand.ahead || 0, side = stand.side || 0, floor = stand.floor || 0;
   return {
     x: B.x + fx * ahead + Math.cos(h) * side,
-    y: rideY + floor + camHeave,
+    y: dampedRideY(rideY) + floor + camHeave,
     z: B.z + fz * ahead + Math.sin(h) * side,
     pitch: 0,
     roll: 0,

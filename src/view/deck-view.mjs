@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import * as W from '../sim/waves.mjs?v=03fa7436';
 import { HAWK, DECK, aimDir, laneCentre } from '../sim/deck.mjs?v=03fa7436';
-import { dragonXrRigPose } from '../sim/boss.mjs?v=03fa7436';
+import { dragonXrRigPose, dampedRideY } from '../sim/boss.mjs?v=03fa7436';
 import { deckRange, damageChip, laneLook, passCountdown, threatEdge, impactRing, HULL_NEUTRAL, HULL_NEUTRAL_DARK, DECK_EYE, STAGGER_LIFT, chipWorldScale } from '../ui/deck-hud.mjs?v=03fa7436';
 import { scaleFlash } from '../ui/feedback.mjs?v=03fa7436';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -300,7 +300,7 @@ export class DeckView {
     } else {
       const fx = -Math.sin(B.h), fz = Math.cos(B.h);
       // Wave rise uses the unsweelled ride height; only the damped, capped camHeave is added.
-      rig.position.set(B.x + fx * HAWK.gun.ahead + Math.cos(B.h) * DECK_EYE.side, 0.35 * rideY + HAWK.gun.up - 1.6 + DECK_EYE.up * 0.45 + camHeave, B.z + fz * HAWK.gun.ahead + Math.sin(B.h) * DECK_EYE.side);
+      rig.position.set(B.x + fx * HAWK.gun.ahead + Math.cos(B.h) * DECK_EYE.side, dampedRideY(rideY) + HAWK.gun.up - 1.6 + DECK_EYE.up * 0.45 + camHeave, B.z + fz * HAWK.gun.ahead + Math.sin(B.h) * DECK_EYE.side);
       rig.rotation.set(0, Math.PI - B.h, 0);
     }
     rig.updateMatrixWorld(true);
