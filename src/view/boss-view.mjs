@@ -7,15 +7,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as W from '../sim/waves.mjs?v=03fa7436';
-import { DRAGON, BOSS } from '../sim/boss.mjs?v=03fa7436';
+import { DRAGON, BOSS, crestAt } from '../sim/boss.mjs?v=03fa7436';
 import { crewClip, tick } from './people.mjs?v=03fa7436';
 
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color();
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-const SEA_Y = 0.88, BOSS_H = 20;      // where the sea stands in the model's own units (its flat ocean was at -0.88); the boss's height in metres
+const SEA_Y = 0.88, BOSS_H = 40;      // where the sea stands in the model's own units (its flat ocean was at -0.88); the boss's height in metres
 
 export class BossView {
   constructor(scene, sea, spray, people) {
+    this.swimTime = { value: 0 };
     this.scene = scene; this.sea = sea; this.spray = spray; this.people = people;
     this.group = new THREE.Group(); this.group.visible = false; scene.add(this.group);
     this.boss = null; this.ready = false; this.built = false; this.loading = null; this.t = 0; this.flash = 0; this.figure = null; this.figureId = null; this.throwT = 0; this.fall = null;
@@ -24,6 +25,20 @@ export class BossView {
   load(base = './assets/') {
     if (!this.loading) this.loading = new GLTFLoader().loadAsync(base + 'models/dragon-world.glb').then((g) => {
       g.scene.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; const m = o.material; m.envMapIntensity = 0.8; if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0) m.emissiveIntensity = 2.2; } });   // lanterns and road edges glow
+      const skins = new Set();
+      g.scene.traverse((mesh) => { if (mesh.isMesh) for (const skin of [].concat(mesh.material)) skins.add(skin); });
+      for (const skin of skins) {
+        skin.onBeforeCompile = (shader) => {
+          shader.uniforms.uSwimTime = this.swimTime;
+          shader.vertexShader = 'uniform float uSwimTime;\n' + shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+             float tailWeight = smoothstep(-1.9, 3.7, position.x);
+             transformed.z += 0.15 * tailWeight * sin(position.x * 1.4 - uSwimTime);
+             transformed.y += 0.04 * tailWeight * cos(position.x * 1.4 - uSwimTime);`
+          );
+        };
+      }
       this.world = g.scene; this.ready = true; return true;
     }).catch((e) => { console.warn('dragon world not loaded: ' + (e && e.message)); this.loading = null; return false; });
     return this.loading;
@@ -39,7 +54,7 @@ export class BossView {
     this.muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 4, 1.5), transparent: true, opacity: 0.9, depthWrite: false })); this.muzzle.visible = false; G.add(this.muzzle);
     // fire: a ball in the air and, on the water, a ring that closes as the fire comes down
     const n = boss.fires.length;
-    this.balls = new THREE.InstancedMesh(new THREE.SphereGeometry(2.4, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 2.2, 0.4) }), n); this.balls.frustumCulled = false; G.add(this.balls);
+    this.balls = new THREE.InstancedMesh(new THREE.SphereGeometry(5.8, 14, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 2.2, 0.4) }), n); this.balls.frustumCulled = false; G.add(this.balls);
     this.marks = []; this.fills = [];
     for (let i = 0; i < n; i++) {
       const ring = new THREE.Mesh(new THREE.RingGeometry(BOSS.fireR - 0.7, BOSS.fireR, 44), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 0.25, 0.12), transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
@@ -51,7 +66,7 @@ export class BossView {
   }
   // the fight to show (or null), and which of the crew is the boss this time; the promise: his model has arrived
   setBoss(boss, id = null) {
-    this.boss = boss && this.ready ? boss : null; this.group.visible = !!this.boss;
+    this.boss = boss && this.ready ? boss : null; this.group.visible = !!this.boss; this.sea.U.uDragon.value.w = 0;
     if (this.boss && !this.built) this.build(boss);
     const want = this.boss ? id : null;
     if (this.figure && this.figureId !== want) { this.people.free(this.figure); this.figure = null; }
@@ -65,7 +80,7 @@ export class BossView {
   }
   // the boss on his place: the roof of the highest temple on the dragon's back
   stand(one) { one.hold.position.set(DRAGON.boss.x, DRAGON.boss.y, DRAGON.boss.z); one.hold.rotation.set(0, 0, 0); one.hold.visible = true; }
-  seaY(wv, x, z, t) { const f = this.sea.fadeAt(x, z); return f > 0.01 ? W.heightFast(wv, x, z, t, 2) * f : 0; }
+  seaY(wv, x, z, t) { const f = this.sea.fadeAt(x, z); return (f > 0.01 ? W.heightFast(wv, x, z, t, 2) * f : 0) + crestAt(x, z, this.boss.pose, this.boss.race.lapT); }
   onEvent(e, stage) {
     if (!this.boss) return;
     const sp = this.spray;
@@ -85,6 +100,11 @@ export class BossView {
   update(dt, t, camera, boat) {
     const B = this.boss; if (!B) return;
     this.t += dt; const tt = this.t, wv = B.race.waves, open = B.openCrystal, T = B.race.lapT;
+    const pose = B.pose;
+    this.swimTime.value = T;
+    this.world.rotation.y = pose.yaw;
+    this.world.position.set(pose.x, SEA_Y * DRAGON.scale + pose.heave, pose.z);
+    this.sea.U.uDragon.value.set(pose.x, pose.z, T, 1);
     // ---- crystals: the open one bright and restless, a hit one white for a moment, the others dim, a broken one gone ----
     for (const c of B.crystals) {
       const isOpen = c === open, hit = T - c.hitT < 0.12, k = !c.on ? 0 : isOpen ? 1 + 0.08 * Math.sin(tt * 9) : 0.7;
@@ -106,15 +126,15 @@ export class BossView {
     this.flash = Math.max(0, this.flash - dt); this.muzzle.visible = this.flash > 0 && !!boat;
     if (this.muzzle.visible) { this.muzzle.position.set(boat.x - Math.sin(boat.h) * 5.3, boat.y + 1.5, boat.z + Math.cos(boat.h) * 5.3); this.muzzle.scale.setScalar(0.7 + 14 * this.flash); }
     // ---- fire: from the boss's hand in an arc to its place on the water; the ring there closes and brightens ----
-    const hx = DRAGON.boss.x, hy = DRAGON.boss.y + BOSS_H * 0.8, hz = DRAGON.boss.z;
     B.fires.forEach((f, i) => {
+      const hx = f.x0, hy = f.y0, hz = f.z0;
       const ring = this.marks[i], fill = this.fills[i];
       ring.visible = fill.visible = f.on;
       if (!f.on) { M4.makeScale(0, 0, 0); this.balls.setMatrixAt(i, M4); return; }
       // the ring lies flat, above the highest water under it (a first version at the height of its middle was half under the waves)
       const R = BOSS.fireR, p = clamp(f.t / BOSS.fireS, 0, 1);
       const y0 = Math.max(this.seaY(wv, f.x, f.z, t), this.seaY(wv, f.x + R, f.z, t), this.seaY(wv, f.x - R, f.z, t), this.seaY(wv, f.x, f.z + R, t), this.seaY(wv, f.x, f.z - R, t)) + 0.35;
-      M4.compose(V.set(hx + (f.x - hx) * p, hy + (y0 - hy) * p + 60 * p * (1 - p), hz + (f.z - hz) * p), Q.identity(), SC.setScalar(1 + 0.25 * Math.sin(tt * 30 + i)));
+      M4.compose(V.set(hx + (f.x - hx) * p, hy + (y0 - hy) * p + 180 * p * (1 - p), hz + (f.z - hz) * p), Q.identity(), SC.setScalar(1 + 0.25 * Math.sin(tt * 30 + i)));
       this.balls.setMatrixAt(i, M4);
       ring.position.set(f.x, y0, f.z); fill.position.set(f.x, y0 - 0.05, f.z); fill.scale.setScalar(Math.max(0.05, p));
       ring.material.opacity = 0.55 + 0.4 * Math.abs(Math.sin(tt * (6 + 14 * p))); fill.material.opacity = 0.14 + 0.3 * p;
@@ -128,9 +148,10 @@ export class BossView {
       if (p.y < -BOSS_H * 0.4 && one.hold.visible) { one.hold.visible = false; this.spray.emit(p.x, 0.5, p.z, 0, 0, 160, 12, 9, 0, 3); }
       crewClip(one, 'run', 1.6); tick(one, dt, 1);
     } else if (one) {
-      const h = boat ? Math.atan2(-(boat.x - DRAGON.boss.x), boat.z - DRAGON.boss.z) : 0; one.hold.rotation.set(0, -h, 0);
+      one.hold.position.set(B.head.x, B.head.y, B.head.z);
+      const h = boat ? Math.atan2(-(boat.x - B.head.x), boat.z - B.head.z) : 0; one.hold.rotation.set(0, -h, 0);
       this.throwT = Math.max(0, this.throwT - dt);
-      crewClip(one, this.throwT > 0 && !B.over ? 'run' : 'idle', this.throwT > 0 ? 1.6 : 1); tick(one, dt, 1);
+      crewClip(one, this.throwT > 0 && !B.over ? 'run' : (one.act.sit ? 'sit' : 'idle'), this.throwT > 0 ? 1.6 : 1); tick(one, dt, 1);
     }
   }
 }

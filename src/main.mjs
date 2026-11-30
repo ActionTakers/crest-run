@@ -1437,7 +1437,7 @@ function paintMenu() {
         + `<span class="medal"><span class="medal-dot ${medal || 'none'}"></span></span><b>${Lv.title || Lv.name}</b><small>${line}</small><small>${best ? bestText(best) : 'Not played yet'}</small></button>`; };
     if (voyTab) $('m-courses').innerHTML = VOYAGE_KEYS.map((k) => card(VOYAGES[k], VOYAGES[k].trip[0].toUpperCase() + VOYAGES[k].trip.slice(1), (b) => `Best: ${b.saved} of 3 harmonies, ${((s.leaves || {})[k] || []).filter(Boolean).length} of 9 leaves`)).join('');
     else $('m-courses').innerHTML = card(ARENA, 'Nine llamas and three of the crew leave the ship', (b) => `Best: ${b.saved} of ${b.total} safe`)
-      + card(DRAGON, 'A boss on a dragon the size of an island', (b) => `Best: ${b.saved} of ${b.total} crystals`)
+      + card(DRAGON, 'A swimming boss the size of an island', (b) => `Best: ${b.saved} of ${b.total} crystals`)
       + card(LEVI, 'A sea guardian in three phases', (b) => `Best: ${b.saved} % of its health`)
       + card(HAWK, 'On the deck with a gun: a gunship above, something below', (b) => `Best: ${b.saved} % of its armour`);
   } else

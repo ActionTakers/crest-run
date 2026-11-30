@@ -1,4 +1,4 @@
-// boss.mjs: the boss level "The World Dragon". A dragon the size of an island lies in the sea; one of the crew stands on its back
+// boss.mjs: the boss level "The Worldbearer". A dragon the size of an island swims in the sea; one of the crew stands on its back
 // as the boss and throws fire at the yacht; six crystals glow along the dragon's flanks at the waterline. The yacht roams freely
 // around the dragon (a Race in free mode on a ring course, as in sim/rescue.mjs); its bow cannon fires by itself at a crystal
 // inside its cone; a fireball that lands near the yacht costs a part of its hull. Six crystals broken: the boss is beaten. Hull
@@ -6,7 +6,9 @@
 // the owner's words of that day ("think about fighting bosses while racing and create amazing boss levels"; of the crew: "weer
 // anderen magen we bosslevels"; <local>). A first playable: every number is tuned on this PC with the
 // stand-in driver below, never by a person on a phone. Tests: tests/boss.test.mjs.
-// World and headings as in race-sim.mjs. The dragon lies along the x axis with its middle at the origin.
+// World and headings as in race-sim.mjs.
+// Lab (on 0.18.0): swim, swell and SIZE=5 were ported from an uncommitted 0.13.0-era boss.mjs
+// (sha256 f5f57bdb…d5fd). 0.18.0 import query strings and caller interfaces are kept.
 import { DT, BOOST, Race } from './race-sim.mjs?v=03fa7436';
 import { buildCourse, wrapA } from './courses.mjs?v=03fa7436';
 
@@ -14,21 +16,42 @@ const DEG = Math.PI / 180;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 function mulberry(seed) { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-// The arena: a ring of radius R around the dragon, halfWidth wide to each side (the lane begins 60 m from the middle, so the
-// water along the flanks, where the crystals are, is open: a first version slowed the yacht there). The dragon is solid: five circles along its
-// length (half length 117 m, half width 50 m at the model's scale of 30). The boss stands on its back, `boss.y` above the sea.
-export const DRAGON = { key: 'dragon', name: 'The World Dragon', world: 'dusk', R: 190, halfWidth: 130, sea: { count: 5, seed: 47, amp: 0.3 }, scale: 30,
-  body: [-70, -35, 0, 35, 70].map((x) => ({ x, z: 0, r: 50 })), boss: { x: -10, y: 59.5, z: 0 }, startA: 250 * DEG };   // boss.y: the temple roof there, measured 59.7 to 61.6 m with rays onto the model
-// crystals: x along the dragon, side -1 or +1 (which flank), a little outside the body
-export const CRYSTALS = [[-78, -1], [-78, 1], [0, -1], [0, 1], [74, -1], [74, 1]].map(([x, side], i) => ({ i, x, z: side * 60 }));
+// The model is 7.81 units long. One world metre is shared by steering, contact, water and rendering.
+export const SIZE = 5;
+export const DRAGON = { key: 'dragon', name: 'The Worldbearer', world: 'dusk', R: 480, halfWidth: 475, sea: { count: 5, seed: 47, amp: 0.3 }, scale: 30 * SIZE,
+  body: [-87, -58, -29, 0, 29, 58, 87].map((x) => ({ x: x * SIZE, z: 0, r: (Math.abs(x) > 80 ? 23 : 39) * SIZE })),
+  boss: { x: -3.39 * 150, y: (0.82374 + 0.88) * 150, z: 0 }, startA: 250 * DEG };
+export const CRYSTALS = [[-78, -1], [-78, 1], [0, -1], [0, 1], [74, -1], [74, 1]].map(([x, side], i) => ({ i, x: x * SIZE, z: side * 55 * SIZE }));
+// pose of the dragon's middle at simulation time t: an oval path, a yaw that follows it, and a heave. Numbers from the
+// uncommitted swim source; not a claim about real hydrodynamics.
+export function swimPose(t) {
+  const angle = t * 0.014;
+  return {
+    x: -310 * Math.sin(angle),
+    z: 195 * (Math.cos(angle) - 1),
+    yaw: -Math.atan2(195 * Math.sin(angle), 310 * Math.cos(angle)),
+    heave: 6 * Math.sin(t * 0.48) + 3 * Math.sin(t * 0.19),
+  };
+}
+function fromBody(point, pose, out) {
+  const c = Math.cos(pose.yaw), s = Math.sin(pose.yaw);
+  out.x = pose.x + point.x * c + point.z * s; out.z = pose.z - point.x * s + point.z * c;
+}
+// Radial swell used by the sim (impulse on the yacht) and by the sea/boss views. Shader constants in view/sea.mjs must match.
+export const SWELL = { length: 220, speed: 29, height: 7, reach: 1250 };
+export function crestAt(x, z, pose, t) {
+  const r = Math.hypot(x - pose.x, z - pose.z);
+  const phase = (r - t * SWELL.speed) * 2 * Math.PI / SWELL.length;
+  return SWELL.height * Math.max(0, 1 - r / SWELL.reach) * ((1 + Math.cos(phase)) * 0.5) ** 5;
+}
 // one crystal glows at a time and only that one can be hit; each next one is on the other flank, so the yacht has to go round
 // the dragon's head or tail between them (with all six open at once the stand-in driver broke them in 27 s from one spot)
 export const ORDER = [0, 3, 4, 1, 2, 5];
 export const BOSS = {
-  range: 90, cone: 32 * DEG, rate: 4.5, shellV: 130, hitR: 4, spread: 0.012, crystalHp: 10,
-  hull: 5, fireS: 2.7, fireR: 8, hitKeep: 0.55, boost0: 40, boostCrystal: 20, boostRegen: 2.5, capS: 240,
+  range: 330, cone: 32 * DEG, rate: 4.5, shellV: 310, hitR: 9, spread: 0.012, crystalHp: 10,
+  hull: 5, fireS: 2.7, fireR: 8, hitKeep: 0.55, boost0: 40, boostCrystal: 20, boostRegen: 2.5, capS: 680,
   // per level: seconds between throws; from how many crystals broken on he throws two at once; how far his aim can be off (m)
-  levels: { easy: { every: 4.6, two: 99, aim: 13 }, normal: { every: 3.9, two: 5, aim: 8 }, hard: { every: 3.1, two: 3, aim: 6.5 } },
+  levels: { easy: { every: 4.6, two: 99, aim: 13 }, normal: { every: 3.9, two: 5, aim: 13 }, hard: { every: 3.1, two: 3, aim: 6.5 } },
 };
 
 let built = null;
@@ -52,18 +75,32 @@ export class Boss {
     this.rnd = mulberry(seed);
     this.crystals = CRYSTALS.map((c) => ({ ...c, hp: BOSS.crystalHp, on: true, hitT: -9 }));
     this.shells = []; for (let i = 0; i < 28; i++) this.shells.push({ on: false, x: 0, z: 0, vx: 0, vz: 0, t: 0, life: 0 });
-    this.fires = []; for (let i = 0; i < 6; i++) this.fires.push({ on: false, x: 0, z: 0, t: 0, x0: DRAGON.boss.x, z0: DRAGON.boss.z });
+    this.fires = []; for (let i = 0; i < 6; i++) this.fires.push({ on: false, x: 0, z: 0, t: 0, x0: DRAGON.boss.x, y0: DRAGON.boss.y, z0: DRAGON.boss.z });
     this.open = 0;                                   // how far along ORDER the fight is
     this.total = this.crystals.length; this.broken = 0; this.hull = BOSS.hull; this.over = false; this.won = false; this.endT = null;
     this.cool = 0; this.lock = -1; this.shots = 0; this.hits = 0; this.taken = 0; this.dodged = 0; this.nextFire = 4; this.agroundT = -1e9; this.throwT = -9;
     this.me = race.boats[race.player >= 0 ? race.player : 0]; this.me.boostE = BOSS.boost0;
+    this.body = DRAGON.body.map((c) => ({ ...c })); this.head = {}; this.moveWorld(0);
     this.auto = { target: -1, away: false, dodge: 0 };
+  }
+  moveWorld(t) {
+    this.pose = swimPose(t);
+    fromBody(DRAGON.boss, this.pose, this.head);
+    this.head.y = DRAGON.boss.y + this.pose.heave;
+    this.crystals.forEach((c, i) => fromBody(CRYSTALS[i], this.pose, c));
+    this.body.forEach((c, i) => fromBody(DRAGON.body[i], this.pose, c));
   }
   ev(e) { this.race.events.push(e); }
   get openCrystal() { return this.open < ORDER.length ? this.crystals[ORDER[this.open]] : null; }
   // One step, right after race.step().
   step() {
     const race = this.race, b = this.me, T = race.lapT;
+    if (!this.over) this.moveWorld(T);
+    if (race.racing && !this.over) {
+      const dx = b.x - this.pose.x, dz = b.z - this.pose.z, r = Math.max(1, Math.hypot(dx, dz));
+      const impulse = crestAt(b.x, b.z, this.pose, T) * 0.85 * DT;
+      b.vx += impulse * dx / r; b.vz += impulse * dz / r;
+    }
     this.keepOut(b);
     if (!race.racing) return;
     if (!this.over) { b.boostE = Math.min(BOOST.max, b.boostE + BOSS.boostRegen * DT); this.cannon(b); this.throwFire(b, T); }
@@ -77,7 +114,7 @@ export class Boss {
   // the dragon is solid; a bow that points into it swings round to run along it (as the island of the rescue level)
   keepOut(b) {
     let v = 0;
-    for (const c of DRAGON.body) {
+    for (const c of this.body) {
       const rad = c.r + 4.5, dx = b.x - c.x, dz = b.z - c.z, d = Math.hypot(dx, dz); if (d >= rad || d < 1e-6) continue;
       const nx = dx / d, nz = dz / d, vn = b.vx * nx + b.vz * nz;
       b.x = c.x + nx * rad; b.z = c.z + nz * rad;
@@ -101,7 +138,9 @@ export class Boss {
     this.lock = best;
     if (best < 0 || this.cool > 0) return;
     const c = this.crystals[best], sh = this.shells.find((q) => !q.on); if (!sh) return;
-    const ah = Math.atan2(-(c.x - bx), c.z - bz) + (this.rnd() - 0.5) * 2 * BOSS.spread, d = Math.hypot(c.x - bx, c.z - bz);
+    const next = swimPose(this.race.lapT + Math.hypot(c.x - bx, c.z - bz) / BOSS.shellV), lead = {};
+    fromBody(CRYSTALS[c.i], next, lead);
+    const ah = Math.atan2(-(lead.x - bx), lead.z - bz) + (this.rnd() - 0.5) * 2 * BOSS.spread, d = Math.hypot(c.x - bx, c.z - bz);
     sh.on = true; sh.x = bx; sh.z = bz; sh.vx = -Math.sin(ah) * BOSS.shellV; sh.vz = Math.cos(ah) * BOSS.shellV; sh.t = 0; sh.life = d / BOSS.shellV + 0.1;
     this.cool = 1 / BOSS.rate; this.shots++;
     this.ev({ type: 'shot', x: bx, z: bz });
@@ -127,6 +166,7 @@ export class Boss {
     for (let k = 0; k < n; k++) {
       const f = this.fires.find((q) => !q.on); if (!f) break;
       const lead = BOSS.fireS * (k === 0 ? 1 : 0.55), ang = this.rnd() * 2 * Math.PI, err = this.level.aim * this.rnd();
+      f.x0 = this.head.x; f.y0 = this.head.y + 32; f.z0 = this.head.z;
       f.on = true; f.t = 0; f.x = b.x + b.vx * lead + Math.cos(ang) * err; f.z = b.z + b.vz * lead + Math.sin(ang) * err;
       this.ev({ type: 'throw', f: this.fires.indexOf(f), x: f.x, z: f.z });
     }
@@ -152,10 +192,20 @@ export class Boss {
     if (A.target >= 0) {
       const c = this.crystals[A.target], d = Math.hypot(c.x - b.x, c.z - b.z);
       if (d < 34) A.away = true; else if (d > 78) A.away = false;
-      if (A.away) { const ox = c.x - 0, oz = c.z - 0, o = Math.hypot(ox, oz) || 1; tx = c.x + (ox / o) * 120; tz = c.z + (oz / o) * 120; }   // straight out from the dragon
+      if (A.away) { const ox = c.x - this.pose.x, oz = c.z - this.pose.z, o = Math.hypot(ox, oz) || 1; tx = c.x + (ox / o) * 120; tz = c.z + (oz / o) * 120; }   // straight out from the dragon
       else { tx = c.x; tz = c.z; }
-      // never straight through the dragon: go round its nearer end
-      const side = Math.sign(c.z) || 1; if (Math.sign(b.z) !== side && Math.abs(b.x) < 150) { const end = b.x >= 0 ? 1 : -1; tx = end * 175; tz = side * 40; if (Math.abs(b.x) > 140 && Math.abs(b.z) < 60) { tx = c.x + end * 60; tz = side * 110; } }
+      // never straight through the dragon: go round along the swimming body, in the pose's local frame
+      const co = Math.cos(this.pose.yaw), si = Math.sin(this.pose.yaw);
+      const dx = b.x - this.pose.x, dz = b.z - this.pose.z;
+      const lx = co * dx - si * dz, lz = si * dx + co * dz;
+      const local = CRYSTALS[c.i];
+      const here = Math.atan2(lz / 340, lx / 640), goal = Math.atan2(local.z / 340, local.x / 640);
+      const turn = wrapA(goal - here);
+      if (Math.abs(turn) > 0.64) {
+        const ahead = here + Math.sign(turn) * 0.54, target = {};
+        fromBody({ x: 640 * Math.cos(ahead), z: 340 * Math.sin(ahead) }, this.pose, target);
+        tx = target.x; tz = target.z;
+      }
     }
     let rel = wrapA(Math.atan2(-(tx - b.x), tz - b.z) - b.h);
     // fire on its way to where the yacht will be: swerve and boost
