@@ -193,8 +193,37 @@ export class Stage {
     this.dash.mesh.position.set(this.dashHome.x, this.dashHome.y, this.dashHome.z); this.dash.mesh.rotation.set(-0.7, 0, 0); this.dash.mesh.scale.setScalar(1.5);
     this.xr = true; this.xrBase = null; return r.xr.setSession(session).then(() => { this.xrBase = r.xr.getReferenceSpace(); });
   }
+  setXrCue(text, ms = 2200) {
+    const line = String(text || '');
+    this.xrCueText = line;
+    this.xrCueUntil = (typeof performance !== 'undefined' && performance.now ? performance.now() : 0) + (Number(ms) || 0);
+    if (!this.xrCue) {
+      const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 128;
+      const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.145), mat);
+      mesh.renderOrder = 40; mesh.frustumCulled = false;
+      mesh.position.set(0, 1.22, -0.85); mesh.rotation.set(-0.35, 0, 0);
+      this.xrCue = { canvas, tex, mesh };
+    }
+    const g = this.xrCue.canvas.getContext('2d'), W = 512, H = 128;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = 'rgba(6,10,16,0.78)'; g.beginPath(); g.roundRect(8, 8, W - 16, H - 16, 20); g.fill();
+    g.strokeStyle = 'rgba(255,210,106,0.9)'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#ffd36a'; g.font = '700 44px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(line, W / 2, H / 2);
+    this.xrCue.tex.needsUpdate = true;
+    if (this.xrRig && this.xrCue.mesh.parent !== this.xrRig) this.xrRig.add(this.xrCue.mesh);
+    this.xrCue.mesh.visible = !!this.xr && !!line;
+  }
+  tickXrCue(now) {
+    if (!this.xrCue || !this.xrCue.mesh) return;
+    const t = Number.isFinite(now) ? now : 0;
+    this.xrCue.mesh.visible = !!(this.xr && this.xrCueText && t < (this.xrCueUntil || 0));
+  }
   exitXr() {
     this.xr = false; this.xrBase = null; this.xrInput.fire = false; if (this.xrRig) this.xrRig.remove(this.dash.mesh); this.dash.mesh.scale.setScalar(1); this.dash.mesh.visible = false;
+    if (this.xrCue && this.xrCue.mesh) this.xrCue.mesh.visible = false;
     this.renderer.xr.enabled = false; this.deckView.hand = null; this.applySize();
   }
   // the headset's own floor is moved to where the rig stands, so that every pose it gives (the eyes, the hands) is a place in

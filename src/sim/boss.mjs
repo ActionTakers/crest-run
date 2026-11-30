@@ -57,6 +57,27 @@ export function swellComfortScale({ xr = false, comfort = 'on' } = {}) {
   if (xr && comfort !== 'off') return VR_SWELL_SCALE;
   return 1;
 }
+// URL / in-XR toggle helpers. Default remains Comfort ('on'). 'full' is an alias for 'off'.
+export function parseSwellQuery(value) {
+  const v = String(value ?? '').trim().toLowerCase();
+  if (v === 'off' || v === 'full') return 'off';
+  if (v === 'on' || v === 'comfort') return 'on';
+  return null;
+}
+export function toggleSwell(current) {
+  return current === 'off' ? 'on' : 'off';
+}
+export function swellLabel(swell) {
+  return swell === 'off' ? 'VR swell: Full' : 'VR swell: Comfort';
+}
+// Quest Touch xr-standard: buttons[5] is B (right) or Y (left).
+export function xrSwellButtonDown(sources) {
+  for (const src of sources || []) {
+    const b = src && src.gamepad && src.gamepad.buttons && src.gamepad.buttons[5];
+    if (b && (b.pressed || b.value > 0.5)) return true;
+  }
+  return false;
+}
 export function dampVrHeave(prev, target, dt, { max = VR_SWELL_HEAVE_MAX, tau = VR_SWELL_HEAVE_TAU } = {}) {
   const x = Number.isFinite(prev) ? prev : 0, y = Number.isFinite(target) ? target : 0, h = Math.max(0, Number(dt) || 0);
   const k = tau <= 0 ? 1 : 1 - Math.exp(-h / tau), next = x + (y - x) * k;

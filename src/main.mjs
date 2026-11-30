@@ -54,7 +54,7 @@ import { WORLDS } from './view/sky.mjs?v=03fa7436';
 import { getCourse, COURSE_DEFS, COURSE_KEYS, pointInto, wrapA, wrapS } from './sim/courses.mjs?v=03fa7436';
 import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encodeInputs, decodeInputs } from './sim/race-sim.mjs?v=03fa7436';
 import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=03fa7436';
-import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale } from './sim/boss.mjs?v=03fa7436';
+import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown } from './sim/boss.mjs?v=03fa7436';
 import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=03fa7436';
 import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep, thumbstickX } from './sim/deck.mjs?v=03fa7436';
 import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=03fa7436';
@@ -104,6 +104,10 @@ const G = window.__game = { version: VERSION, build: BUILD, game: BAY_GAME ? 'ba
   sel: null, paused: false, pausedBy: null, timeScale: 1, slowLeft: 0, slowArmed: false, auto: DEV && Q.get('auto') === '1', film: Q.get('film') === '1', frames: 0, errors: [], refresh: null,
   probe: { n: 0, deltas: [] }, probes: 0, lastRuns: [], storage: true, calT: 0, calTry: 0, calDone: 0, resultsAt: null, hudOn: Q.get('hud') !== '0', resumeLeft: 0, resumeShown: '', afterCal: null, dirty: true, filmT: 0, inputAt: performance.now(), draws: 0 };
 const settings = () => G.save.settings;
+{
+  const swellQ = parseSwellQuery(Q.get('swell'));
+  if (swellQ) settings().swell = swellQ;   // this load only; not saved until the player toggles or uses Settings
+}
 G.feedback = feedback;
 const rememberedMode = ['trial', 'rescue', 'deck'].includes(G.save.last.mode) ? G.save.last.mode : 'race';
 G.sel = { mode: rememberedMode, course: COURSE_KEYS.includes(G.save.last.course) ? G.save.last.course : COURSE_KEYS[0],
@@ -642,6 +646,26 @@ function pollDragonStick() {
   }
   XR.steer = x === null ? null : (Math.abs(x) < 0.12 ? 0 : (x < -1 ? -1 : x > 1 ? 1 : x));
 }
+function toggleXrSwell() {
+  const s = settings();
+  s.swell = toggleSwell(s.swell);
+  applySettings();
+  syncBossSwell();
+  saveNow();
+  paintSettings();
+  const line = swellLabel(s.swell);
+  toast(line, 2000);
+  hudMsg(line, '', 3, true);
+  try { console.log(line); } catch (e) { /* no console */ }
+  if (stage && typeof stage.setXrCue === 'function') stage.setXrCue(line, 2200);
+  if (sound && typeof sound.sfx === 'function') sound.sfx('click');
+}
+function pollXrSwellToggle() {
+  if (!XR.on || !xrLevelOn()) { XR.swellHeld = false; return; }
+  const down = xrSwellButtonDown(xrSources());
+  if (down && !XR.swellHeld) toggleXrSwell();
+  XR.swellHeld = down;
+}
 // tilt owns the lane only while the phone is actually tipped. A level phone keeps a swipe. Coming back to level returns to the middle.
 function applyDeckLane(F) {
   if (!XR.on && controls.mode === 'tilt') {
@@ -692,7 +716,7 @@ function deckPointer(kind, e) {
 // ---- the headset (WebXR): a VR button on Iron Hawk and on The Worldbearer, where the browser offers an immersive session.
 // In it the frame loop runs on the headset's clock, nothing pauses the game. On the deck the hand aims and its trigger fires;
 // on the dragon fight the thumbstick steers. NOT TRIED in a headset on this PC: the first try is the owner's. ----
-const XR = { ok: false, on: false, session: null, pulls: 0, overAt: 0 }; G.xr = XR;
+const XR = { ok: false, on: false, session: null, pulls: 0, overAt: 0, swellHeld: false }; G.xr = XR;
 // (asked once, when this level first starts: asked at every page start it cost the first seconds their smoothness on the PC of the tests)
 function askXr() { if (XR.asked || !navigator.xr || !navigator.xr.isSessionSupported) return; XR.asked = true; navigator.xr.isSessionSupported('immersive-vr').then((ok) => { XR.ok = !!ok; $('h-vr').classList.toggle('hidden', !XR.ok); }).catch(() => {}); }
 async function enterXr() {
@@ -1631,7 +1655,7 @@ function pollPad() {
 }
 function frame(ts) {
   if (!G.film && !XR.on) requestAnimationFrame(frame);          // in the headset the renderer calls this, on the headset's clock
-  if (XR.on) { xrAgain(); pollDeckStick(); pollDragonStick(); }
+  if (XR.on) { xrAgain(); pollDeckStick(); pollDragonStick(); pollXrSwellToggle(); if (typeof stage.tickXrCue === 'function') stage.tickXrCue(performance.now()); }
   pollPad();
   // The shore is the page until Play. The film in the hero is the motion; the sea waits.
   if (!G.film && !XR.on && $('site') && !document.body.classList.contains('in-game')) return;

@@ -75,6 +75,7 @@ class Stage {
   }
   setTier(value) { this.tierKey = value; } setScale(value) { this.scale = value; }
   async enterXr() { this.xr = true; } exitXr() { this.xr = false; }
+  setXrCue() {} tickXrCue() {}
   resize() {} update() {} render() {} onEvent() {} renderSize() { return '844x390'; }
 }
 
@@ -112,7 +113,7 @@ async function createGame({ edition = 'bay', query = '', storage = new Map() } =
     ...race, ...courses, ...stats, ...voyage, ...governor, ...bay, ...lesson, VOYAGE_KEYS: voyage.VOYAGES_READY,
     Rescue: rescue.Rescue, arenaCourse: rescue.arenaCourse, rescueSettings: rescue.rescueSettings,
     ARENA: rescue.ARENA, RESCUE: rescue.RESCUE, SHARK: rescue.S,
-    Boss: boss.Boss, dragonCourse: boss.dragonCourse, bossSettings: boss.bossSettings, DRAGON: boss.DRAGON, FIGHT: boss.BOSS,
+    Boss: boss.Boss, dragonCourse: boss.dragonCourse, bossSettings: boss.bossSettings, DRAGON: boss.DRAGON, FIGHT: boss.BOSS, swellComfortScale: boss.swellComfortScale, parseSwellQuery: boss.parseSwellQuery, toggleSwell: boss.toggleSwell, swellLabel: boss.swellLabel, xrSwellButtonDown: boss.xrSwellButtonDown,
     DeckFight: deck.DeckFight, hawkCourse: deck.hawkCourse, hawkSettings: deck.hawkSettings, HAWK: deck.HAWK, DECK: deck.DECK, HALVES: deck.HALVES, COASTAL_NAME: deck.COASTAL_NAME, stickFlick: deck.stickFlick, tiltLane: deck.tiltLane, swipeStep: deck.swipeStep, xrStickStep: deck.xrStickStep, deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker,
     Leviathan: levi.Leviathan, leviCourse: levi.leviCourse, leviSettings: levi.leviSettings, LEVI: levi.LEVI, LFIGHT: levi.FIGHT, PHASES: levi.PHASES,
     Stage, Sound, TiltInput, PR, PF, CAMS: {}, OWNER: 'f01', KING: 'king', JACK: 'jack', crewFor: () => [],

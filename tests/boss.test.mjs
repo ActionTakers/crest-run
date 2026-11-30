@@ -5,7 +5,7 @@
 // There is no ammo or flare stock. Hull is the rationed resource. The cannon draws from a fixed shell pool.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Boss, dragonCourse, bossSettings, BOSS, autoBoss, swimPose, CRYSTALS, SWELL, crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, VR_SWELL_SCALE, VR_SWELL_HEAVE_MAX, PLAYER_CLEARANCE, minBossGap, bossClearanceShift, DRAGON_XR, dragonXrRigPose, dampedRideY, XR_RIDE_Y_SCALE, XR_HEAD_Y_AMP_MAX } from '../src/sim/boss.mjs';
+import { Boss, dragonCourse, bossSettings, BOSS, autoBoss, swimPose, CRYSTALS, SWELL, crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, VR_SWELL_SCALE, VR_SWELL_HEAVE_MAX, PLAYER_CLEARANCE, minBossGap, bossClearanceShift, DRAGON_XR, dragonXrRigPose, dampedRideY, XR_RIDE_Y_SCALE, XR_HEAD_Y_AMP_MAX, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown } from '../src/sim/boss.mjs';
 import { Race, DT } from '../src/sim/race-sim.mjs';
 import { trace, traceBody, assertSameTrace, matchFixture, tickBound, secondsTicks, BUCKET_TICKS } from './sim-trace.mjs';
 
@@ -308,4 +308,46 @@ test('in Comfort, the Worldbearer XR rig Y vertical amplitude stays within the d
   const rideAmp = (maxRide - minRide) / 2;
   assert.ok(rideAmp > 0.2, `base rideY should carry wave motion, half-amp ${rideAmp}`);
   assert.ok(amp <= XR_HEAD_Y_AMP_MAX + 1e-12, `Comfort rig-Y half-amp ${amp} m exceeds ${XR_HEAD_Y_AMP_MAX} m (p2p ${maxY - minY} m)`);
+});
+
+test('parseSwellQuery and toggleSwell keep Comfort as the default and accept Full aliases', () => {
+  assert.equal(parseSwellQuery(undefined), null);
+  assert.equal(parseSwellQuery(''), null);
+  assert.equal(parseSwellQuery('maybe'), null);
+  assert.equal(parseSwellQuery('on'), 'on');
+  assert.equal(parseSwellQuery('Comfort'), 'on');
+  assert.equal(parseSwellQuery('off'), 'off');
+  assert.equal(parseSwellQuery('FULL'), 'off');
+  assert.equal(toggleSwell('on'), 'off');
+  assert.equal(toggleSwell('off'), 'on');
+  assert.equal(toggleSwell(undefined), 'off');
+  assert.equal(swellLabel('on'), 'VR swell: Comfort');
+  assert.equal(swellLabel('off'), 'VR swell: Full');
+  assert.equal(swellLabel(undefined), 'VR swell: Comfort');
+});
+
+test('xrSwellButtonDown reads B/Y (xr-standard buttons[5]) and ignores the trigger', () => {
+  assert.equal(xrSwellButtonDown([]), false);
+  assert.equal(xrSwellButtonDown([{ gamepad: { buttons: [{ pressed: true }] } }]), false);
+  assert.equal(xrSwellButtonDown([{ gamepad: { buttons: [null, null, null, null, null, { pressed: true, value: 1 }] } }]), true);
+  assert.equal(xrSwellButtonDown([{ gamepad: { buttons: [null, null, null, null, null, { pressed: false, value: 0 }] } }]), false);
+  assert.equal(xrSwellButtonDown([
+    { gamepad: { buttons: [null, null, null, null, null, { pressed: false, value: 0 }] } },
+    { gamepad: { buttons: [null, null, null, null, null, { pressed: true, value: 1 }] } },
+  ]), true);
+});
+
+test('the Worldbearer WebXR path toggles swell on B/Y and honours a ?swell query', async () => {
+  const { readFileSync } = await import('node:fs');
+  const main = readFileSync(new URL('../src/main.mjs', import.meta.url), 'utf8');
+  const stageSrc = readFileSync(new URL('../src/view/stage.mjs', import.meta.url), 'utf8');
+  assert.match(main, /parseSwellQuery\(Q\.get\('swell'\)\)/);
+  assert.match(main, /function pollXrSwellToggle\(\)/);
+  assert.match(main, /pollDragonStick\(\); pollXrSwellToggle\(\)/);
+  assert.match(main, /xrSwellButtonDown\(xrSources\(\)\)/);
+  assert.match(main, /function toggleXrSwell\(\)/);
+  assert.match(main, /s\.swell = toggleSwell\(s\.swell\)/);
+  assert.match(main, /stage\.setXrCue/);
+  assert.match(stageSrc, /setXrCue\(text, ms = 2200\)/);
+  assert.match(stageSrc, /tickXrCue\(now\)/);
 });
