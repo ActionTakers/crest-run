@@ -44,6 +44,67 @@ export function crestAt(x, z, pose, t) {
   const phase = (r - t * SWELL.speed) * 2 * Math.PI / SWELL.length;
   return SWELL.height * Math.max(0, 1 - r / SWELL.reach) * ((1 + Math.cos(phase)) * 0.5) ** 5;
 }
+// Comfort and the XR camera (lab, Vera 30-11-2026). Named limits, not a medical claim.
+// Raw swell is about 7.6 s (~0.13 Hz), in the 0.1–0.3 Hz nausea band. In VR, boat pitch and
+// roll must not reach the camera; only a low-passed, capped heave may. Comfort on (the default)
+// also reduces swell amplitude in VR; the period is unchanged. Non-VR chase keeps full swell.
+export const PLAYER_CLEARANCE = 1.3;     // metres; nothing of the boss closer than this to the player
+export const VR_SWELL_SCALE = 0.25;      // comfort-on amplitude scale in VR
+export const VR_SWELL_HEAVE_MAX = 0.12;  // metres of swell heave allowed to reach the XR camera
+export const VR_SWELL_HEAVE_TAU = 2;     // seconds; first-order low-pass, fc ≈ 0.08 Hz
+
+export function swellComfortScale({ xr = false, comfort = 'on' } = {}) {
+  if (xr && comfort !== 'off') return VR_SWELL_SCALE;
+  return 1;
+}
+export function dampVrHeave(prev, target, dt, { max = VR_SWELL_HEAVE_MAX, tau = VR_SWELL_HEAVE_TAU } = {}) {
+  const x = Number.isFinite(prev) ? prev : 0, y = Number.isFinite(target) ? target : 0, h = Math.max(0, Number(dt) || 0);
+  const k = tau <= 0 ? 1 : 1 - Math.exp(-h / tau), next = x + (y - x) * k;
+  return next < -max ? -max : next > max ? max : next;
+}
+export function vrCameraFromSwell(dampedHeave, { max = VR_SWELL_HEAVE_MAX } = {}) {
+  const h = Number.isFinite(dampedHeave) ? dampedHeave : 0;
+  return { pitch: 0, roll: 0, heave: h < -max ? -max : h > max ? max : h };
+}
+// Shortest gap from the player to a body cylinder, a crystal, or the head. Body uses the same
+// horizontal circles as keepOut; crystals and the head are points.
+export function minBossGap(body, crystals, head, px, py, pz) {
+  let gap = Infinity;
+  for (const c of body || []) {
+    const d = Math.hypot(c.x - px, c.z - pz) - (c.r || 0);
+    if (d < gap) gap = d;
+  }
+  for (const c of crystals || []) {
+    const d = Math.hypot(c.x - px, (c.y || 0) - py, c.z - pz);
+    if (d < gap) gap = d;
+  }
+  if (head) {
+    const d = Math.hypot(head.x - px, (head.y || 0) - py, head.z - pz);
+    if (d < gap) gap = d;
+  }
+  return gap;
+}
+// A single rigid translation that puts every boss part at least `min` metres from the player.
+export function bossClearanceShift(body, crystals, head, px, py, pz, min = PLAYER_CLEARANCE) {
+  let need = 0, nx = 1, ny = 0, nz = 0;
+  const consider = (dx, dy, dz, r, horiz) => {
+    const d = horiz ? Math.hypot(dx, dz) : Math.hypot(dx, dy, dz);
+    const gap = d - r;
+    if (gap >= min) return;
+    const push = min - gap;
+    if (push <= need) return;
+    need = push;
+    if (d > 1e-9) {
+      if (horiz) { nx = dx / d; ny = 0; nz = dz / d; }
+      else { nx = dx / d; ny = dy / d; nz = dz / d; }
+    } else { nx = 1; ny = 0; nz = 0; }
+  };
+  for (const c of body || []) consider(c.x - px, 0, c.z - pz, c.r || 0, true);
+  for (const c of crystals || []) consider(c.x - px, (c.y || 0) - py, c.z - pz, 0, false);
+  if (head) consider(head.x - px, (head.y || 0) - py, head.z - pz, 0, false);
+  if (need <= 0) return { x: 0, y: 0, z: 0, pushed: false };
+  return { x: nx * need, y: ny * need, z: nz * need, pushed: true };
+}
 // one crystal glows at a time and only that one can be hit; each next one is on the other flank, so the yacht has to go round
 // the dragon's head or tail between them (with all six open at once the stand-in driver broke them in 27 s from one spot)
 export const ORDER = [0, 3, 4, 1, 2, 5];
@@ -80,15 +141,24 @@ export class Boss {
     this.total = this.crystals.length; this.broken = 0; this.hull = BOSS.hull; this.over = false; this.won = false; this.endT = null;
     this.cool = 0; this.lock = -1; this.shots = 0; this.hits = 0; this.taken = 0; this.dodged = 0; this.nextFire = 4; this.agroundT = -1e9; this.throwT = -9;
     this.me = race.boats[race.player >= 0 ? race.player : 0]; this.me.boostE = BOSS.boost0;
-    this.body = DRAGON.body.map((c) => ({ ...c })); this.head = {}; this.moveWorld(0);
+    this.body = DRAGON.body.map((c) => ({ ...c })); this.head = {}; this.swellScale = 1; this.moveWorld(0);
     this.auto = { target: -1, away: false, dodge: 0 };
   }
-  moveWorld(t) {
-    this.pose = swimPose(t);
+  applyPose() {
     fromBody(DRAGON.boss, this.pose, this.head);
     this.head.y = DRAGON.boss.y + this.pose.heave;
     this.crystals.forEach((c, i) => fromBody(CRYSTALS[i], this.pose, c));
     this.body.forEach((c, i) => fromBody(DRAGON.body[i], this.pose, c));
+  }
+  moveWorld(t) {
+    this.pose = swimPose(t);
+    this.applyPose();
+    const b = this.me;
+    if (!b) return;
+    const shift = bossClearanceShift(this.body, this.crystals, this.head, b.x, b.y || 0, b.z);
+    if (!shift.pushed) return;
+    this.pose.x += shift.x; this.pose.z += shift.z; this.pose.heave += shift.y;
+    this.applyPose();
   }
   ev(e) { this.race.events.push(e); }
   get openCrystal() { return this.open < ORDER.length ? this.crystals[ORDER[this.open]] : null; }
@@ -98,7 +168,7 @@ export class Boss {
     if (!this.over) this.moveWorld(T);
     if (race.racing && !this.over) {
       const dx = b.x - this.pose.x, dz = b.z - this.pose.z, r = Math.max(1, Math.hypot(dx, dz));
-      const impulse = crestAt(b.x, b.z, this.pose, T) * 0.85 * DT;
+      const impulse = crestAt(b.x, b.z, this.pose, T) * 0.85 * DT * (this.swellScale ?? 1);
       b.vx += impulse * dx / r; b.vz += impulse * dz / r;
     }
     this.keepOut(b);

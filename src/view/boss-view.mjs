@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as W from '../sim/waves.mjs?v=03fa7436';
-import { DRAGON, BOSS, crestAt } from '../sim/boss.mjs?v=03fa7436';
+import { DRAGON, BOSS, crestAt, swellComfortScale, bossClearanceShift } from '../sim/boss.mjs?v=03fa7436';
 import { crewClip, tick } from './people.mjs?v=03fa7436';
 
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color();
@@ -80,7 +80,8 @@ export class BossView {
   }
   // the boss on his place: the roof of the highest temple on the dragon's back
   stand(one) { one.hold.position.set(DRAGON.boss.x, DRAGON.boss.y, DRAGON.boss.z); one.hold.rotation.set(0, 0, 0); one.hold.visible = true; }
-  seaY(wv, x, z, t) { const f = this.sea.fadeAt(x, z); return (f > 0.01 ? W.heightFast(wv, x, z, t, 2) * f : 0) + crestAt(x, z, this.boss.pose, this.boss.race.lapT); }
+  swellScale() { return swellComfortScale({ xr: !!this.xr, comfort: this.swellComfort || 'on' }); }
+  seaY(wv, x, z, t) { const f = this.sea.fadeAt(x, z); return (f > 0.01 ? W.heightFast(wv, x, z, t, 2) * f : 0) + crestAt(x, z, this.boss.pose, this.boss.race.lapT) * this.swellScale(); }
   onEvent(e, stage) {
     if (!this.boss) return;
     const sp = this.spray;
@@ -104,18 +105,31 @@ export class BossView {
     this.swimTime.value = T;
     this.world.rotation.y = pose.yaw;
     this.world.position.set(pose.x, SEA_Y * DRAGON.scale + pose.heave, pose.z);
-    this.sea.U.uDragon.value.set(pose.x, pose.z, T, 1);
+    this.sea.U.uDragon.value.set(pose.x, pose.z, T, this.swellScale());
+    const eye = this.clampAt || camera;
+    this._viewShift = null;
+    if (eye) {
+      const ex = eye.x, ey = eye.y, ez = eye.z;
+      const shift = bossClearanceShift(B.body, B.crystals, B.head, ex, ey, ez);
+      if (shift.pushed) {
+        this.world.position.x += shift.x; this.world.position.y += shift.y; this.world.position.z += shift.z;
+        this.sea.U.uDragon.value.x = this.world.position.x; this.sea.U.uDragon.value.y = this.world.position.z;
+        this._viewShift = shift;
+      }
+    }
+    const sh = this._viewShift || { x: 0, y: 0, z: 0 };
     // ---- crystals: the open one bright and restless, a hit one white for a moment, the others dim, a broken one gone ----
     for (const c of B.crystals) {
       const isOpen = c === open, hit = T - c.hitT < 0.12, k = !c.on ? 0 : isOpen ? 1 + 0.08 * Math.sin(tt * 9) : 0.7;
-      M4.compose(V.set(c.x, this.seaY(wv, c.x, c.z, t) + 3.5 + (isOpen ? 0.5 * Math.sin(tt * 3) : 0), c.z), Q.setFromEuler(E.set(0, tt * (isOpen ? 1.6 : 0.3) + c.i, 0)), SC.set(3.6 * k, 8.5 * k, 3.6 * k));
+      const cx = c.x + sh.x, cz = c.z + sh.z;
+      M4.compose(V.set(cx, this.seaY(wv, cx, cz, t) + 3.5 + sh.y + (isOpen ? 0.5 * Math.sin(tt * 3) : 0), cz), Q.setFromEuler(E.set(0, tt * (isOpen ? 1.6 : 0.3) + c.i, 0)), SC.set(3.6 * k, 8.5 * k, 3.6 * k));
       this.crystals.setMatrixAt(c.i, M4);
       this.crystals.setColorAt(c.i, hit ? C.setRGB(5, 5, 5) : isOpen ? C.setRGB(3.2, 0.7, 3.8) : C.setRGB(0.3, 0.1, 0.38));
     }
     this.crystals.instanceMatrix.needsUpdate = true; if (this.crystals.instanceColor) this.crystals.instanceColor.needsUpdate = true;
-    this.beam.visible = !!open; if (open) { this.beam.position.set(open.x, 0, open.z); this.beam.material.opacity = 0.26 + 0.1 * Math.sin(tt * 6); }
+    this.beam.visible = !!open; if (open) { this.beam.position.set(open.x + sh.x, sh.y, open.z + sh.z); this.beam.material.opacity = 0.26 + 0.1 * Math.sin(tt * 6); }
     const lk = B.lock >= 0 ? B.crystals[B.lock] : null; this.ring.visible = !!lk;
-    if (lk) { this.ring.position.set(lk.x, this.seaY(wv, lk.x, lk.z, t) + 0.6, lk.z); this.ring.scale.setScalar(1 + 0.1 * Math.sin(tt * 14)); this.ring.rotation.z = tt * 2.4; }
+    if (lk) { this.ring.position.set(lk.x + sh.x, this.seaY(wv, lk.x + sh.x, lk.z + sh.z, t) + 0.6 + sh.y, lk.z + sh.z); this.ring.scale.setScalar(1 + 0.1 * Math.sin(tt * 14)); this.ring.rotation.z = tt * 2.4; }
     // ---- shells and the muzzle ----
     B.shells.forEach((sh, i) => {
       if (!sh.on) { M4.makeScale(0, 0, 0); this.shells.setMatrixAt(i, M4); return; }
@@ -148,7 +162,7 @@ export class BossView {
       if (p.y < -BOSS_H * 0.4 && one.hold.visible) { one.hold.visible = false; this.spray.emit(p.x, 0.5, p.z, 0, 0, 160, 12, 9, 0, 3); }
       crewClip(one, 'run', 1.6); tick(one, dt, 1);
     } else if (one) {
-      one.hold.position.set(B.head.x, B.head.y, B.head.z);
+      one.hold.position.set(B.head.x + sh.x, B.head.y + sh.y, B.head.z + sh.z);
       const h = boat ? Math.atan2(-(boat.x - B.head.x), boat.z - B.head.z) : 0; one.hold.rotation.set(0, -h, 0);
       this.throwT = Math.max(0, this.throwT - dt);
       crewClip(one, this.throwT > 0 && !B.over ? 'run' : (one.act.sit ? 'sit' : 'idle'), this.throwT > 0 ? 1.6 : 1); tick(one, dt, 1);

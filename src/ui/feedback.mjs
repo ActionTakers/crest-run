@@ -57,6 +57,7 @@ export const DEFAULT_FEEDBACK_SETTINGS = Object.freeze({
   shakeStyle: 'rig',
   flash: FLASH_DEFAULT,
   vignette: 'on',
+  swell: 'on',
 });
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -76,6 +77,7 @@ export function normalizeSettings(raw) {
   const haptics = flag(src.haptics, 'on') || DEFAULT_FEEDBACK_SETTINGS.haptics;
   const shake = flag(src.shake, 'on') || DEFAULT_FEEDBACK_SETTINGS.shake;
   const vignette = flag(src.vignette, 'on') || DEFAULT_FEEDBACK_SETTINGS.vignette;
+  const swell = flag(src.swell, 'on') || DEFAULT_FEEDBACK_SETTINGS.swell;
   const flashN = Number(src.flash);
   const hapN = Number(src.hapticStrength);
   const shN = Number(src.shakeStrength);
@@ -87,6 +89,7 @@ export function normalizeSettings(raw) {
     shakeStyle: src.shakeStyle === 'classic' ? 'classic' : 'rig',
     flash: Number.isFinite(flashN) ? clamp(flashN, 0, FLASH_MAX) : FLASH_DEFAULT,
     vignette,
+    swell,
   };
 }
 

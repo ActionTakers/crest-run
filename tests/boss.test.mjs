@@ -5,7 +5,7 @@
 // There is no ammo or flare stock. Hull is the rationed resource. The cannon draws from a fixed shell pool.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Boss, dragonCourse, bossSettings, BOSS, autoBoss, swimPose, CRYSTALS } from '../src/sim/boss.mjs';
+import { Boss, dragonCourse, bossSettings, BOSS, autoBoss, swimPose, CRYSTALS, SWELL, crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, VR_SWELL_SCALE, VR_SWELL_HEAVE_MAX, PLAYER_CLEARANCE, minBossGap, bossClearanceShift } from '../src/sim/boss.mjs';
 import { Race } from '../src/sim/race-sim.mjs';
 import { trace, traceBody, assertSameTrace, matchFixture, tickBound, secondsTicks, BUCKET_TICKS } from './sim-trace.mjs';
 
@@ -174,4 +174,71 @@ test('the Worldbearer pose changes over time, follows swimPose, and keeps six cr
   assert.ok(Math.hypot(B.pose.x - at0.x, B.pose.z - at0.z) > 1, `pose did not translate: ${JSON.stringify(B.pose)}`);
   assert.ok(Math.abs(B.pose.x - want.x) < 1e-9 && Math.abs(B.pose.z - want.z) < 1e-9 && Math.abs(B.pose.yaw - want.yaw) < 1e-9);
   assert.ok(B.crystals.every((c, i) => c.i === i));
+});
+
+test('in VR the camera rig takes no swell pitch or roll, and heave stays within the damped cap', () => {
+  const dt = 1 / 120;
+  for (const comfort of ['on', 'off']) {
+    let heave = 0;
+    for (let i = 0; i < 120 * 40; i++) {
+      const t = i * dt, pose = swimPose(t);
+      const raw = crestAt(pose.x + 40, pose.z + 40, pose, t) * swellComfortScale({ xr: true, comfort });
+      heave = dampVrHeave(heave, raw, dt);
+      const cam = vrCameraFromSwell(heave);
+      assert.equal(cam.pitch, 0);
+      assert.equal(cam.roll, 0);
+      assert.ok(Math.abs(cam.heave) <= VR_SWELL_HEAVE_MAX + 1e-12, `heave ${cam.heave} comfort ${comfort} t ${t}`);
+    }
+  }
+  const full = vrCameraFromSwell(SWELL.height);
+  assert.equal(full.pitch, 0);
+  assert.equal(full.roll, 0);
+  assert.equal(full.heave, VR_SWELL_HEAVE_MAX);
+});
+
+test('the comfort switch reduces swell amplitude in VR and leaves non-VR unchanged', () => {
+  assert.equal(swellComfortScale({ xr: false, comfort: 'on' }), 1);
+  assert.equal(swellComfortScale({ xr: false, comfort: 'off' }), 1);
+  assert.equal(swellComfortScale({ xr: true, comfort: 'off' }), 1);
+  assert.equal(swellComfortScale({ xr: true, comfort: 'on' }), VR_SWELL_SCALE);
+  assert.ok(VR_SWELL_SCALE > 0 && VR_SWELL_SCALE < 1);
+  const pose = swimPose(12), x = pose.x + 80, z = pose.z + 80, t = 12;
+  const full = crestAt(x, z, pose, t), reduced = full * swellComfortScale({ xr: true, comfort: 'on' });
+  assert.ok(Math.abs(full) > 1e-6, 'sample should sit in the swell');
+  assert.ok(Math.abs(reduced) < Math.abs(full));
+  assert.ok(Math.abs(reduced - full * VR_SWELL_SCALE) < 1e-12);
+});
+
+test('boss parts stay at least 1.3 m from the player across a sampled fight, and a too-close start is pushed out', () => {
+  const course = dragonCourse();
+  const race = new Race(bossSettings(course), course);
+  const B = new Boss(race, { difficulty: 'normal', seed: 9 });
+  const inp = { steer: 0, brake: 0, boost: 0 };
+  const maxTicks = tickBound(BOSS.capS);
+  let minGap = Infinity, ticks = 0;
+  for (; ticks < maxTicks && !B.over; ticks++) {
+    B.pilot(inp);
+    race.step(inp.steer, inp.brake, inp.boost);
+    B.step();
+    race.events.length = 0;
+    const gap = minBossGap(B.body, B.crystals, B.head, B.me.x, B.me.y || 0, B.me.z);
+    if (gap < minGap) minGap = gap;
+    assert.ok(gap + 1e-9 >= PLAYER_CLEARANCE, `tick ${ticks} gap ${gap}`);
+  }
+  assert.equal(B.over, true);
+  assert.ok(minGap + 1e-9 >= PLAYER_CLEARANCE, `min gap ${minGap}`);
+
+  const race2 = new Race(bossSettings(course), course);
+  const C = new Boss(race2, { difficulty: 'normal', seed: 9 });
+  C.me.x = C.crystals[0].x; C.me.y = C.crystals[0].y || 0; C.me.z = C.crystals[0].z;
+  C.moveWorld(race2.lapT);
+  const gap = minBossGap(C.body, C.crystals, C.head, C.me.x, C.me.y || 0, C.me.z);
+  assert.ok(gap + 1e-9 >= PLAYER_CLEARANCE, `forced crystal overlap gap ${gap}`);
+  const inside = { x: C.body[0].x, y: 0, z: C.body[0].z };
+  const shift = bossClearanceShift(C.body, C.crystals, C.head, inside.x, inside.y, inside.z);
+  assert.equal(shift.pushed, true);
+  const moved = C.body.map((c) => ({ x: c.x + shift.x, y: 0, z: c.z + shift.z, r: c.r }));
+  const crystals = C.crystals.map((c) => ({ x: c.x + shift.x, y: (c.y || 0) + shift.y, z: c.z + shift.z }));
+  const head = { x: C.head.x + shift.x, y: C.head.y + shift.y, z: C.head.z + shift.z };
+  assert.ok(minBossGap(moved, crystals, head, inside.x, inside.y, inside.z) + 1e-9 >= PLAYER_CLEARANCE);
 });

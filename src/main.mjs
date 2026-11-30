@@ -54,7 +54,7 @@ import { WORLDS } from './view/sky.mjs?v=03fa7436';
 import { getCourse, COURSE_DEFS, COURSE_KEYS, pointInto, wrapA, wrapS } from './sim/courses.mjs?v=03fa7436';
 import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encodeInputs, decodeInputs } from './sim/race-sim.mjs?v=03fa7436';
 import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=03fa7436';
-import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT } from './sim/boss.mjs?v=03fa7436';
+import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale } from './sim/boss.mjs?v=03fa7436';
 import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=03fa7436';
 import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep } from './sim/deck.mjs?v=03fa7436';
 import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=03fa7436';
@@ -150,7 +150,8 @@ function pulse(el, cls) { if (el === E.edge) el.classList.remove('dir'); el.clas
 
 function applySettings() {
   const s = settings();
-  stage.feedback = feedback.configure(s);   // shake, flash, haptics, vignette. Camera motion stays full or calm. Game speed is not a setting here.
+  stage.feedback = feedback.configure(s);   // shake, flash, haptics, vignette, VR swell comfort. Camera motion stays full or calm. Game speed is not a setting here.
+  stage.swellComfort = s.swell === 'off' ? 'off' : 'on';
   stage.setCamera(controls.sailing ? (G.sailingCamera || 'chase') : s.camera, s.motion === 'full' ? 1 : 0.4);
   controls.setOptions({ maxDeg: s.maxDeg, invert: !!s.invert }); controls.prefer = s.steering;
   sound.setLevels({ sound: !!s.sound, music: !!s.music, volume: s.volume });
@@ -159,6 +160,11 @@ function applySettings() {
   $('h-unit').textContent = s.units === 'kn' ? 'kn' : 'km/h';
 }
 // what the governor decided, shown: a tier change only when the tier really changed (T-13)
+function syncBossSwell() {
+  const B = G.rescue;
+  if (!B || B.kind !== 'boss') return;
+  B.swellScale = swellComfortScale({ xr: !!(typeof XR !== 'undefined' && (XR.on || stage.xr)), comfort: settings().swell });
+}
 function applyGov() { if (gov.tier !== stage.tierKey && !Q.get('tier')) stage.setTier(gov.tier); stage.setScale(gov.scale); }
 // the screen stays on while a race runs: asked at every race start and resume, inside the tap, and let go on a pause, on the
 // result and on the menus (PF.releaseWake; finding 4). Where the browser refuses, the player is told once (T-08)
@@ -1506,7 +1512,7 @@ function cardText() {
   L.push(`Picture: tier ${stage.tierKey} (${s.quality}), render ${stage.renderSize()} at scale ${stage.scale}, bloom pipeline ${stage.post.enabled ? 'on' : 'off'} (half-float targets ${stage.post.hdr ? 'yes' : 'no'}) | refresh seen ${G.refresh ? (1000 / G.refresh.interval).toFixed(1) + ' Hz' + (G.refresh.snapped ? '' : ' (not a usual rate)') + (G.refresh.interval > 30 ? ': 30 Hz, Low Power Mode or a slow frame' : '') : '?'}, measured ${G.probes}x | draw calls ${stage.stats.calls}, triangles ${stage.stats.triangles} | GPU objects: ${mem.geometries} geometries, ${mem.textures} textures, ${stage.renderer.info.programs ? stage.renderer.info.programs.length : '?'} programs`);
   L.push(`Governor changes [s, scale, tier, why]: ${gov.changes.length ? gov.changes.map((c) => c.join(' ')).join('; ') : 'none'}`);
   L.push(`Steering: ${I.mode} (setting ${s.steering}) | permission ${I.perm ? `${I.perm.motion}/${I.perm.orientation}` : 'not asked'} | gyro ${I.tilt.gyro} | events/s motion ${I.rates.mot.toFixed(0)}, orientation ${I.rates.ori.toFixed(0)} | interval ${I.tilt.interval || '?'} | calibrations ${I.tilt.calOk} ok, ${I.tilt.calRejected} refused${I.tilt.cal ? ` (last: moved ${I.tilt.cal.spread} deg, tilted back ${I.tilt.cal.tiltBack} deg)` : ''} | recentres ${I.recentres} | full lock ${I.maxDeg} deg, reverse ${I.invert ? 'on' : 'off'}`);
-  L.push(`Sound: ${s.sound ? 'on' : 'off'}, music ${s.music ? 'on' : 'off'}, engine ${sound.state}, audio session ${sound.session}, effects played ${sound.tones} | screen lock ${PF.wake.state} (taken away by the phone ${PF.wake.releases}x, let go by the game ${PF.wake.given}x)${G.wakeTold ? ', the player was told to touch the screen' : ''} | storage ${G.storage ? 'ok' : 'FAILED'} | camera ${s.camera}, motion ${s.motion} | shake ${feedback.settings.shake} ${Math.round(feedback.settings.shakeStrength * 100)}% ${feedback.settings.shakeStyle} | flash ${feedback.settings.flash.toFixed(2)} | vignette ${feedback.settings.vignette} | haptics ${feedback.settings.haptics} ${Math.round(feedback.settings.hapticStrength * 100)}%`);
+  L.push(`Sound: ${s.sound ? 'on' : 'off'}, music ${s.music ? 'on' : 'off'}, engine ${sound.state}, audio session ${sound.session}, effects played ${sound.tones} | screen lock ${PF.wake.state} (taken away by the phone ${PF.wake.releases}x, let go by the game ${PF.wake.given}x)${G.wakeTold ? ', the player was told to touch the screen' : ''} | storage ${G.storage ? 'ok' : 'FAILED'} | camera ${s.camera}, motion ${s.motion} | shake ${feedback.settings.shake} ${Math.round(feedback.settings.shakeStrength * 100)}% ${feedback.settings.shakeStyle} | flash ${feedback.settings.flash.toFixed(2)} | vignette ${feedback.settings.vignette} | VR swell ${s.swell === 'off' ? 'full' : 'comfort'} | haptics ${feedback.settings.haptics} ${Math.round(feedback.settings.hapticStrength * 100)}%`);
   if (!G.lastRuns.length) L.push('Runs: none yet');
   G.lastRuns.forEach((r, i) => L.push((r.mode === 'deck' ? `Run ${i + 1} ${r.course} ${COASTAL_NAME} ${r.tune} (${r.steer}), fury ${r.difficulty}: ${r.why}, armour taken ${r.saved} %, half ${r.half}, hull ${r.hull}/${DECK.hull}, time ${r.time ?? '-'} s, shots ${r.hits}/${r.shots}, rockets down ${r.down}, passes broken ${r.breaks}/${r.passes}, stuns ${r.stuns}, bites ${r.bites}, flares wasted ${r.wasted}, left ${r.flares}`
     : r.mode === 'levi' ? `Run ${i + 1} ${r.course} boss ${r.tune} (${r.steer}), fury ${r.difficulty}: ${r.why}, health taken ${r.saved} %, phase ${r.phase}, hull ${r.hull}/${LFIGHT.hull}, time ${r.time ?? '-'} s, stuns ${r.stuns}, rams ${r.rams}, cannon hits ${r.hits}/${r.shots}, top ${r.topKmh} km/h, boost ${r.boostS} s`
@@ -1540,7 +1546,7 @@ function stepRace(race, run) {
   if (G.auto || (G.rescue && G.rescue.handover && !G.rescue.over)) { if (G.rescue) G.rescue.pilot(AUTO); else race.drive(race.boats[race.player], AUTO); race.step(AUTO.steer, AUTO.brake, AUTO.boost); }
   else race.step(controls.steer, controls.brake, controls.boost);
   if (G.rescue && G.rescue.kind === 'deck') deckInput(G.rescue);
-  if (G.rescue) G.rescue.step();
+  syncBossSwell(); if (G.rescue) G.rescue.step();
   if (G.rescue && G.rescue.kind === 'deck' && G.rescue.laneMoving) feedback.comfort(0.58, performance.now());
   if (G.ghost && !G.ghost.race.done) { const gh = G.ghost, k = gh.race.step_; if (k < gh.steer.length) gh.race.step(gh.steer[k] / 100, gh.flags[k] & 1, (gh.flags[k] >> 1) & 1); gh.race.events.length = 0; }
   // when each boat passes each 10 m mark, for the time gaps of the display (P13)
@@ -1575,7 +1581,7 @@ function simulate(dt) {
     // of the player's sails on (afterglow) so the sea never stands still (T-07)
     G.acc += dt;
     while (G.acc >= DT) {
-      race.step(0, 0, 0); if (G.rescue) G.rescue.step(); for (const e of race.events) stage.onEvent(e); race.events.length = 0; G.acc -= DT;
+      race.step(0, 0, 0); syncBossSwell(); if (G.rescue) G.rescue.step(); for (const e of race.events) stage.onEvent(e); race.events.length = 0; G.acc -= DT;
       if (race.done && G.mode === 'demo') { startDemo(G.demoCourse); break; }
     }
     sound.frame({ active: false });

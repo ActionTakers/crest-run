@@ -290,7 +290,13 @@ export class DeckView {
   // third of the waves' rise and fall (a standing player's eyes come out near the gunner's 3 m).
   // A lane change is already in B (the stage moved the deck). Roll stays 0: the reference space is not tipped.
   placeRig(rig, B, dt) {
-    const fx = -Math.sin(B.h), fz = Math.cos(B.h); rig.position.set(B.x + fx * HAWK.gun.ahead + Math.cos(B.h) * DECK_EYE.side, 0.35 * B.y + HAWK.gun.up - 1.6 + DECK_EYE.up * 0.45, B.z + fz * HAWK.gun.ahead + Math.sin(B.h) * DECK_EYE.side); rig.rotation.set(0, Math.PI - B.h, 0); rig.updateMatrixWorld(true);
+    const fx = -Math.sin(B.h), fz = Math.cos(B.h);
+    const rideY = B.rideY !== undefined ? B.rideY : B.y, camHeave = B.camHeave || 0;
+    // Pitch and roll stay 0: the headset's horizon is not tipped by the boat or the swell.
+    // Wave rise uses the unsweelled ride height; only the damped, capped camHeave is added.
+    rig.position.set(B.x + fx * HAWK.gun.ahead + Math.cos(B.h) * DECK_EYE.side, 0.35 * rideY + HAWK.gun.up - 1.6 + DECK_EYE.up * 0.45 + camHeave, B.z + fz * HAWK.gun.ahead + Math.sin(B.h) * DECK_EYE.side);
+    rig.rotation.set(0, Math.PI - B.h, 0);
+    rig.updateMatrixWorld(true);
   }
   // one frame. dt: seconds of picture time; t: simulation time (the sea's); boat: the stage's pose of the player's boat
   update(dt, t, camera, boat) {

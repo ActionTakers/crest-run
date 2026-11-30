@@ -27,17 +27,18 @@ function makeNormalTexture(N = 256) {   // a tileable normal map from whole-numb
 // smoke test's probe all call it, so a sea that drifts away from the simulated sea shows up in the probe.
 export const SEA_POINT_GLSL = /* glsl */ `
 ${W.WAVE_GLSL}
-// uDragon: (x, z, sim time, enabled). Speed 29, length 220, height 7, reach 1250 must match SWELL in sim/boss.mjs.
+// uDragon: (x, z, sim time, amplitude scale). Speed 29, length 220, height 7, reach 1250 must match SWELL in sim/boss.mjs.
+// w is the swell scale (0 off, 1 full, VR comfort uses VR_SWELL_SCALE).
 uniform vec4 uDragon;
 uniform float uTime;
 void seaPoint(vec2 xz, float fade, out vec3 pos, out vec3 nrm, out float jac) { gerstner(xz, uTime, fade, pos, nrm, jac);
-  if(uDragon.w>0.5){
+  if(uDragon.w>0.0){
     vec2 d=xz-uDragon.xy; float r=length(d), ph=(r-uDragon.z*29.)*.02855993;
-    float c=.5+.5*cos(ph),env=max(0.,1.-r/1250.),crest=pow(c,5.);
-    pos.y+=7.*env*crest;
-    float slope=-.4998*env*pow(c,4.)*sin(ph)-.0056*crest*step(r,1250.);
+    float c=.5+.5*cos(ph),env=max(0.,1.-r/1250.),crest=pow(c,5.),amp=uDragon.w;
+    pos.y+=7.*env*crest*amp;
+    float slope=(-.4998*env*pow(c,4.)*sin(ph)-.0056*crest*step(r,1250.))*amp;
     nrm=normalize(nrm-vec3(d.x,0.,d.y)/max(r,1.)*slope);
-    jac-=.92*env*crest;
+    jac-=.92*env*crest*amp;
   }
 }
 `;
