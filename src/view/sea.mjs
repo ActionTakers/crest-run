@@ -4,8 +4,8 @@
 // 2026-11-13 by the yacht project session: environment reflection instead of a sky formula per pixel, world colours, no per-frame
 // allocation. Browser only (imports 'three' through the page's import map).
 import * as THREE from 'three';
-import * as W from '../sim/waves.mjs?v=03fa7436';
-import { SKY_GLSL, makeNoiseTexture } from './sky.mjs?v=03fa7436';
+import * as W from '../sim/waves.mjs?v=3062f63f';
+import { SKY_GLSL, makeNoiseTexture } from './sky.mjs?v=3062f63f';
 
 function mulberry(seed) { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function makeNormalTexture(N = 256) {   // a tileable normal map from whole-number sine waves (repeats without a seam)
@@ -27,8 +27,20 @@ function makeNormalTexture(N = 256) {   // a tileable normal map from whole-numb
 // smoke test's probe all call it, so a sea that drifts away from the simulated sea shows up in the probe.
 export const SEA_POINT_GLSL = /* glsl */ `
 ${W.WAVE_GLSL}
+// uDragon: (x, z, sim time, amplitude scale). Speed 29, length 220, height 7, reach 1250 must match SWELL in sim/boss.mjs.
+// w is the swell scale (0 off, 1 full, VR comfort uses VR_SWELL_SCALE).
+uniform vec4 uDragon;
 uniform float uTime;
-void seaPoint(vec2 xz, float fade, out vec3 pos, out vec3 nrm, out float jac) { gerstner(xz, uTime, fade, pos, nrm, jac); }
+void seaPoint(vec2 xz, float fade, out vec3 pos, out vec3 nrm, out float jac) { gerstner(xz, uTime, fade, pos, nrm, jac);
+  if(uDragon.w>0.0){
+    vec2 d=xz-uDragon.xy; float r=length(d), ph=(r-uDragon.z*29.)*.02855993;
+    float c=.5+.5*cos(ph),env=max(0.,1.-r/1250.),crest=pow(c,5.),amp=uDragon.w;
+    pos.y+=7.*env*crest*amp;
+    float slope=(-.4998*env*pow(c,4.)*sin(ph)-.0056*crest*step(r,1250.))*amp;
+    nrm=normalize(nrm-vec3(d.x,0.,d.y)/max(r,1.)*slope);
+    jac-=.92*env*crest*amp;
+  }
+}
 `;
 export const WATER_VS = /* glsl */ `
 ${SEA_POINT_GLSL}
@@ -108,7 +120,7 @@ export class Sea {
     Object.assign(this, { renderer, scene, sky, seg, radius });
     this.fade = fade;
     this.U = {
-      ...sky.U, uTime: { value: 0 }, uCamPos: { value: new THREE.Vector3() }, uFade: { value: new THREE.Vector2(fade[0], fade[1]) },
+      ...sky.U, uDragon: { value: new THREE.Vector4(0, 0, 0, 0) }, uTime: { value: 0 }, uCamPos: { value: new THREE.Vector3() }, uFade: { value: new THREE.Vector2(fade[0], fade[1]) },
       uWA: { value: new Float32Array(4 * W.MAXW) }, uWB: { value: new Float32Array(4 * W.MAXW) }, uWaveCount: { value: 0 },
       tNormal: { value: makeNormalTexture() }, tFoam: { value: makeNoiseTexture({ seed: 23, terms: 30, fmin: 3, fmax: 24, slope: 0.9, power: 1.6 }) },
       tEnv: { value: sky.cubeRT.texture }, uSunPow: { value: 4 }, uFogDen: { value: 0.0015 },

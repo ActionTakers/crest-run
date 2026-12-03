@@ -57,6 +57,7 @@ class Stage {
   constructor() {
     this.boats = []; this.calls = []; this.tierKey = 'mid'; this.scale = 1; this.dash = { set() {} };
     this.rescueView = { ready: true }; this.rescueLoad = Promise.resolve(true);
+    this.bossView = { ready: true, async load() { return true; } };
     this.renderer = { setAnimationLoop() {} };
     this.xrInput = { fire: false, flare: false, hand: 0, pulls: 0 };
   }
@@ -74,6 +75,7 @@ class Stage {
   }
   setTier(value) { this.tierKey = value; } setScale(value) { this.scale = value; }
   async enterXr() { this.xr = true; } exitXr() { this.xr = false; }
+  setXrCue() {} tickXrCue() {}
   resize() {} update() {} render() {} onEvent() {} renderSize() { return '844x390'; }
 }
 
@@ -111,7 +113,7 @@ async function createGame({ edition = 'bay', query = '', storage = new Map() } =
     ...race, ...courses, ...stats, ...voyage, ...governor, ...bay, ...lesson, VOYAGE_KEYS: voyage.VOYAGES_READY,
     Rescue: rescue.Rescue, arenaCourse: rescue.arenaCourse, rescueSettings: rescue.rescueSettings,
     ARENA: rescue.ARENA, RESCUE: rescue.RESCUE, SHARK: rescue.S,
-    Boss: boss.Boss, dragonCourse: boss.dragonCourse, bossSettings: boss.bossSettings, DRAGON: boss.DRAGON, FIGHT: boss.BOSS,
+    Boss: boss.Boss, dragonCourse: boss.dragonCourse, bossSettings: boss.bossSettings, DRAGON: boss.DRAGON, FIGHT: boss.BOSS, swellComfortScale: boss.swellComfortScale, parseSwellQuery: boss.parseSwellQuery, toggleSwell: boss.toggleSwell, swellLabel: boss.swellLabel, xrSwellButtonDown: boss.xrSwellButtonDown,
     DeckFight: deck.DeckFight, hawkCourse: deck.hawkCourse, hawkSettings: deck.hawkSettings, HAWK: deck.HAWK, DECK: deck.DECK, HALVES: deck.HALVES, COASTAL_NAME: deck.COASTAL_NAME, stickFlick: deck.stickFlick, tiltLane: deck.tiltLane, swipeStep: deck.swipeStep, xrStickStep: deck.xrStickStep, deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker,
     Leviathan: levi.Leviathan, leviCourse: levi.leviCourse, leviSettings: levi.leviSettings, LEVI: levi.LEVI, LFIGHT: levi.FIGHT, PHASES: levi.PHASES,
     Stage, Sound, TiltInput, PR, PF, CAMS: {}, OWNER: 'f01', KING: 'king', JACK: 'jack', crewFor: () => [],
@@ -405,6 +407,41 @@ test('headset enter and trigger-again keep Coastal Run in deck mode', async () =
   assert.equal(h.G.sel.level, deck.HAWK.key);
   assert.equal(h.G.run.mode, 'deck');
   assert.equal(h.G.rescue.kind, 'deck');
+  assert.notEqual(h.G.rescue, again);
+});
+
+
+test('headset enter and trigger-again keep the Worldbearer fight on the dragon level', async () => {
+  const h = await createGame({ edition: 'crest' });
+  await h.start();
+  h.G.sel.mode = 'rescue'; h.G.sel.level = boss.DRAGON.key;
+  await h.G.startRace();
+  assert.equal(h.G.run.mode, 'boss');
+  assert.equal(h.G.rescue.kind, 'boss');
+  assert.equal(h.G.sel.level, boss.DRAGON.key);
+  assert.equal(h.get('hud').classList.contains('dragon'), true);
+  assert.ok(h.get('h-vr'), 'the shared VR button is on the page');
+  const fight = h.G.rescue;
+  fight.over = true;
+  h.G.xr.overAt = performance.now() - 3000; h.G.xr.pulls = 0; h.G.stage.xrInput.pulls = 1;
+  h.G.sel.mode = 'rescue'; h.G.sel.level = rescue.ARENA.key;
+  await h.xrAgain();
+  assert.equal(h.G.sel.mode, 'rescue');
+  assert.equal(h.G.sel.level, boss.DRAGON.key);
+  assert.equal(h.G.run.mode, 'boss');
+  assert.equal(h.G.rescue.kind, 'boss');
+  assert.notEqual(h.G.rescue, fight);
+  const again = h.G.rescue;
+  h.G.sel.mode = 'rescue'; h.G.sel.level = rescue.ARENA.key;
+  h.G.xr.ok = true; h.G.xr.on = false;
+  h.navigator.xr = { requestSession: async () => ({ addEventListener() {} }) };
+  await h.enterXr();
+  assert.equal(h.G.xr.on, true);
+  assert.equal(h.G.stage.xr, true);
+  assert.equal(h.G.sel.mode, 'rescue');
+  assert.equal(h.G.sel.level, boss.DRAGON.key);
+  assert.equal(h.G.run.mode, 'boss');
+  assert.equal(h.G.rescue.kind, 'boss');
   assert.notEqual(h.G.rescue, again);
 });
 

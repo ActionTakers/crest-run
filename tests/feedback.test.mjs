@@ -200,6 +200,7 @@ test('comfort settings normalise without a game-speed field', () => {
   assert.equal(fresh.shakeStyle, 'rig');
   assert.equal(fresh.flash, 0.15);
   assert.equal(fresh.vignette, 'on');
+  assert.equal(fresh.swell, 'on');
   assert.equal(fresh.motion, 'full');
   const old = normalizeSettings({ haptics: true, shake: false, vignette: false, flash: 0.9, hapticStrength: 4, shakeStyle: 'sideways', timeScale: 0.2 });
   assert.equal(old.haptics, 'on');
@@ -253,6 +254,7 @@ test('deck events map onto the shared profiles and a directional edge', () => {
     assert.match(html, /data-set="shake"/);
     assert.match(html, /data-set="shakeStyle"/);
     assert.match(html, /data-set="vignette"/);
+    assert.match(html, /data-set="swell"/);
     assert.match(html, /data-set="haptics"/);
     assert.match(html, /id="set-flash"/);
     assert.match(html, /max="0\.3"/);

@@ -47,32 +47,32 @@
 // on the beach with nine lesson leaves a voyage; a Voyage tab in the menu; a film camera that travels with the boat.
 // 0.7.0 (the same day): each boat handles its own way (sim/boat-stats.mjs), a display inside the cockpit for the view from the
 // helm (view/dash.mjs), a fifth boat (the red catamaran without its lettering), and a ghost that remembers its boat.
-import { Stage, CAMS } from './view/stage.mjs?v=03fa7436';
-import { LIVERIES, LIVERY_KEYS } from './view/boats.mjs?v=03fa7436';
-import { OWNER, KING, JACK, crewFor } from './view/people.mjs?v=03fa7436';
-import { WORLDS } from './view/sky.mjs?v=03fa7436';
-import { getCourse, COURSE_DEFS, COURSE_KEYS, pointInto, wrapA, wrapS } from './sim/courses.mjs?v=03fa7436';
-import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encodeInputs, decodeInputs } from './sim/race-sim.mjs?v=03fa7436';
-import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=03fa7436';
-import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT } from './sim/boss.mjs?v=03fa7436';
-import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=03fa7436';
-import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep } from './sim/deck.mjs?v=03fa7436';
-import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=03fa7436';
-import { makeVoyage, bayCourse, voyageSettings, voyageChoices, VOYAGES, VOYAGES_READY as VOYAGE_KEYS } from './sim/voyages.mjs?v=03fa7436';
+import { Stage, CAMS } from './view/stage.mjs?v=3062f63f';
+import { LIVERIES, LIVERY_KEYS } from './view/boats.mjs?v=3062f63f';
+import { OWNER, KING, JACK, crewFor } from './view/people.mjs?v=3062f63f';
+import { WORLDS } from './view/sky.mjs?v=3062f63f';
+import { getCourse, COURSE_DEFS, COURSE_KEYS, pointInto, wrapA, wrapS } from './sim/courses.mjs?v=3062f63f';
+import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encodeInputs, decodeInputs } from './sim/race-sim.mjs?v=3062f63f';
+import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=3062f63f';
+import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown } from './sim/boss.mjs?v=3062f63f';
+import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=3062f63f';
+import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep, thumbstickX } from './sim/deck.mjs?v=3062f63f';
+import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=3062f63f';
+import { makeVoyage, bayCourse, voyageSettings, voyageChoices, VOYAGES, VOYAGES_READY as VOYAGE_KEYS } from './sim/voyages.mjs?v=3062f63f';
 const VOYAGES_READY_ALL = VOYAGE_KEYS;
-import { FLEET, FLEET_KEYS, rivalBoats } from './view/fleet.mjs?v=03fa7436';
-import { BOAT_STATS, boatTweak } from './sim/boat-stats.mjs?v=03fa7436';
-import { Governor, RefreshWatch, measureRefresh } from './sim/governor.mjs?v=03fa7436';
-import * as PR from './sim/progress.mjs?v=03fa7436';
-import { Controls } from './ui/controls.mjs?v=03fa7436';
-import { Sound } from './ui/sound.mjs?v=03fa7436';
-import * as PF from './ui/platform.mjs?v=03fa7436';
-import { createFeedback, showEdge } from './ui/feedback.mjs?v=03fa7436';
-import { deckHapticName, deckEdge, deckDirection } from './ui/crest-feedback.mjs?v=03fa7436';
-import { BAY_SAVE_KEY, BAY_JOURNEYS, makeBaySave, bayProgress } from './ui/bay-flow.mjs?v=03fa7436';
-import { makeSailingLesson, advanceSailingLesson } from './sim/sailing-lesson.mjs?v=03fa7436';
+import { FLEET, FLEET_KEYS, rivalBoats } from './view/fleet.mjs?v=3062f63f';
+import { BOAT_STATS, boatTweak } from './sim/boat-stats.mjs?v=3062f63f';
+import { Governor, RefreshWatch, measureRefresh } from './sim/governor.mjs?v=3062f63f';
+import * as PR from './sim/progress.mjs?v=3062f63f';
+import { Controls } from './ui/controls.mjs?v=3062f63f';
+import { Sound } from './ui/sound.mjs?v=3062f63f';
+import * as PF from './ui/platform.mjs?v=3062f63f';
+import { createFeedback, showEdge } from './ui/feedback.mjs?v=3062f63f';
+import { deckHapticName, deckEdge, deckDirection } from './ui/crest-feedback.mjs?v=3062f63f';
+import { BAY_SAVE_KEY, BAY_JOURNEYS, makeBaySave, bayProgress } from './ui/bay-flow.mjs?v=3062f63f';
+import { makeSailingLesson, advanceSailingLesson } from './sim/sailing-lesson.mjs?v=3062f63f';
 
-export const VERSION = 'crest-run 0.18.0', BUILD = '2026-11-23 #03fa7436';
+export const VERSION = 'crest-run 0.19.0', BUILD = '2026-12-03 #3062f63f';
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const BAY_GAME = document.body.dataset.game === 'bay';
@@ -104,6 +104,11 @@ const G = window.__game = { version: VERSION, build: BUILD, game: BAY_GAME ? 'ba
   sel: null, paused: false, pausedBy: null, timeScale: 1, slowLeft: 0, slowArmed: false, auto: DEV && Q.get('auto') === '1', film: Q.get('film') === '1', frames: 0, errors: [], refresh: null,
   probe: { n: 0, deltas: [] }, probes: 0, lastRuns: [], storage: true, calT: 0, calTry: 0, calDone: 0, resultsAt: null, hudOn: Q.get('hud') !== '0', resumeLeft: 0, resumeShown: '', afterCal: null, dirty: true, filmT: 0, inputAt: performance.now(), draws: 0 };
 const settings = () => G.save.settings;
+{
+  const swellQ = parseSwellQuery(Q.get('swell'));
+  G.swellSaved = settings().swell; G.swellQuery = false;
+  if (swellQ) { settings().swell = swellQ; G.swellQuery = true; }   // this load only: saveNow writes the saved value back until the player picks Comfort/Full (Settings or B/Y)
+}
 G.feedback = feedback;
 const rememberedMode = ['trial', 'rescue', 'deck'].includes(G.save.last.mode) ? G.save.last.mode : 'race';
 G.sel = { mode: rememberedMode, course: COURSE_KEYS.includes(G.save.last.course) ? G.save.last.course : COURSE_KEYS[0],
@@ -139,18 +144,20 @@ function show(name) {
   const racing = name === 'race';
   E.hud.classList.toggle('hidden', !(racing && G.hudOn)); E.play.classList.toggle('hidden', !racing);
   E.hud.classList.toggle('deck', !!G.rescue && G.rescue.kind === 'deck');   // the level on the deck has its own controls: a crosshair and a flare button
+  E.hud.classList.toggle('dragon', !!G.rescue && G.rescue.kind === 'boss');  // The Worldbearer: same VR button as Iron Hawk
   E.toast.classList.toggle('race', racing);       // in a race notes sit under the clock, clear of speed and boost (P4)
 }
 let toastT = null;
 function toast(text, ms = 2600) { const t = E.toast; t.textContent = text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
-function saveNow() { const ok = PF.saveJSON(SAVE_KEY, G.save); if (!ok && G.storage) toast(BAY_GAME ? 'This browser cannot keep your journal after the page closes.' : 'This browser does not let the game save: best times last until the page closes.', 5000); G.storage = ok; }
+function saveNow() { const live = settings().swell; if (G.swellQuery) settings().swell = G.swellSaved; const ok = PF.saveJSON(SAVE_KEY, G.save); settings().swell = live; if (!ok && G.storage) toast(BAY_GAME ? 'This browser cannot keep your journal after the page closes.' : 'This browser does not let the game save: best times last until the page closes.', 5000); G.storage = ok; }
 function tap(id, fn) { $(id).addEventListener('click', (e) => { e.preventDefault(); sound.resume(); sound.sfx('click'); fn(e); }); }
 // restart a one-shot CSS animation on an element (a gate tick, a bump flash, a place change)
 function pulse(el, cls) { if (el === E.edge) el.classList.remove('dir'); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
 function applySettings() {
   const s = settings();
-  stage.feedback = feedback.configure(s);   // shake, flash, haptics, vignette. Camera motion stays full or calm. Game speed is not a setting here.
+  stage.feedback = feedback.configure(s);   // shake, flash, haptics, vignette, VR swell comfort. Camera motion stays full or calm. Game speed is not a setting here.
+  stage.swellComfort = s.swell === 'off' ? 'off' : 'on';
   stage.setCamera(controls.sailing ? (G.sailingCamera || 'chase') : s.camera, s.motion === 'full' ? 1 : 0.4);
   controls.setOptions({ maxDeg: s.maxDeg, invert: !!s.invert }); controls.prefer = s.steering;
   sound.setLevels({ sound: !!s.sound, music: !!s.music, volume: s.volume });
@@ -159,6 +166,11 @@ function applySettings() {
   $('h-unit').textContent = s.units === 'kn' ? 'kn' : 'km/h';
 }
 // what the governor decided, shown: a tier change only when the tier really changed (T-13)
+function syncBossSwell() {
+  const B = G.rescue;
+  if (!B || B.kind !== 'boss') return;
+  B.swellScale = swellComfortScale({ xr: !!(typeof XR !== 'undefined' && (XR.on || stage.xr)), comfort: settings().swell });
+}
 function applyGov() { if (gov.tier !== stage.tierKey && !Q.get('tier')) stage.setTier(gov.tier); stage.setScale(gov.scale); }
 // the screen stays on while a race runs: asked at every race start and resume, inside the tap, and let go on a pause, on the
 // result and on the menus (PF.releaseWake; finding 4). Where the browser refuses, the player is told once (T-08)
@@ -253,8 +265,10 @@ function deckLive() { return G.sel.mode === 'deck' || (G.run && G.run.mode === '
 function restartCurrent() {
   G.paused = false;
   if (deckLive()) { G.sel.mode = 'deck'; G.sel.level = HAWK.key; }
+  else if (dragonLive()) { G.sel.mode = 'rescue'; G.sel.level = DRAGON.key; }
   return startRace();
 }
+function dragonLive() { return (G.sel.mode === 'rescue' && G.sel.level === DRAGON.key) || (G.run && G.run.mode === 'boss') || (G.rescue && G.rescue.kind === 'boss'); }
 // ---------- a race the player steers ----------
 function startRace() {
   if (BAY_GAME && G.sel.mode !== 'sailing') {
@@ -448,7 +462,8 @@ async function startBoss() {
     // the boss: one of the crew, another every time; a film waits for the models, a player does not
     const ready = Promise.all([stage.setBoats([G.sel.boat]), stage.setSkippers([OWNER]), stage.setBoss(boss, crewFor(G.save.stats.rescues || 0, 1, 8)[0])]); if (G.film) await ready;
     stage.setCameraMode('chase'); controls.releaseAll();
-    E.hud.classList.remove('final', 'bossfight'); E.hud.classList.add('rescue'); $('h-of').textContent = '/' + boss.total; E.place.textContent = '0'; E.count.textContent = ''; E.warn.style.display = 'none';
+    askXr();
+    E.hud.classList.remove('final', 'bossfight', 'deck'); E.hud.classList.add('rescue', 'dragon'); $('h-of').textContent = '/' + boss.total; E.place.textContent = '0'; E.count.textContent = ''; E.warn.style.display = 'none';
     for (const k of Object.keys(H)) H[k] = null;
     clearTimeout(msgT); E.msg.className = ''; msgPri = 0; msgUntil = 0;
     E.prog.querySelectorAll('i.rv').forEach((e) => e.remove());
@@ -600,6 +615,8 @@ function paintLevi(race, run, dt, me) {
 // bar fires, F sends a flare, Q and E step one lane. A and D stay on the gun. ----------
 const DK = { ay: 0, ap: 0.12, fire: false, flare: false, id: null, x: 0, y: 0, touched: false, lane: 0, swipe: null, stickArmed: true, tiltHeld: false, keys: { left: false, right: false, up: false, down: false, fire: false } };
 const deckOn = () => !!G.rescue && G.rescue.kind === 'deck' && G.mode === 'race';
+const dragonOn = () => !!G.rescue && G.rescue.kind === 'boss' && G.mode === 'race';
+const xrLevelOn = () => deckOn() || dragonOn();
 const DECK_KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'fire' };
 function deckKey(code, down) {
   if (code === 'KeyF') { if (down) DK.flare = true; return true; }
@@ -618,6 +635,37 @@ function pollDeckStick() {
   const r = xrStickStep(xrSources(), DK.stickArmed, DK.lane);
   DK.stickArmed = r.armed;
   if (r.step) DK.lane = r.lane;
+}
+// Worldbearer: the same stick steers the yacht (analog, with a small deadzone). No extra allocations beyond xrSources().
+function pollDragonStick() {
+  if (!XR.on || !dragonOn()) { XR.steer = null; return; }
+  let x = null;
+  for (const src of xrSources()) {
+    const v = thumbstickX(src && src.gamepad && src.gamepad.axes);
+    if (v === null) continue;
+    if (x === null || Math.abs(v) > Math.abs(x)) x = v;
+  }
+  XR.steer = x === null ? null : (Math.abs(x) < 0.12 ? 0 : (x < -1 ? -1 : x > 1 ? 1 : x));
+}
+function toggleXrSwell() {
+  const s = settings(); G.swellQuery = false;
+  s.swell = toggleSwell(s.swell);
+  applySettings();
+  syncBossSwell();
+  saveNow();
+  paintSettings();
+  const line = swellLabel(s.swell);
+  toast(line, 2000);
+  hudMsg(line, '', 3, true);
+  try { console.log(line); } catch (e) { /* no console */ }
+  if (stage && typeof stage.setXrCue === 'function') stage.setXrCue(line, 2200);
+  if (sound && typeof sound.sfx === 'function') sound.sfx('click');
+}
+function pollXrSwellToggle() {
+  if (!XR.on || !xrLevelOn()) { XR.swellHeld = false; return; }
+  const down = xrSwellButtonDown(xrSources());
+  if (down && !XR.swellHeld) toggleXrSwell();
+  XR.swellHeld = down;
 }
 // tilt owns the lane only while the phone is actually tipped. A level phone keeps a swipe. Coming back to level returns to the middle.
 function applyDeckLane(F) {
@@ -666,24 +714,24 @@ function deckPointer(kind, e) {
   else if (kind === 'move' && e.pointerId === DK.id) { const k = 1.7 / Math.max(240, window.innerHeight); DK.ay = wrapA(DK.ay + (e.clientX - DK.x) * k); DK.ap = clamp(DK.ap - (e.clientY - DK.y) * k, HAWK.aim.down, HAWK.aim.up); DK.x = e.clientX; DK.y = e.clientY; }
   else if (kind === 'up' && e.pointerId === DK.id) { DK.id = null; DK.fire = false; }
 }
-// ---- the headset (WebXR): a VR button on this level, where the browser offers an immersive session. In it the frame loop
-// runs on the headset's clock, nothing pauses the game, the hand's controller aims and its trigger fires. NOT TRIED in a
-// headset on this PC: the first try is the owner's. ----
-const XR = { ok: false, on: false, session: null, pulls: 0, overAt: 0 }; G.xr = XR;
+// ---- the headset (WebXR): a VR button on Iron Hawk and on The Worldbearer, where the browser offers an immersive session.
+// In it the frame loop runs on the headset's clock, nothing pauses the game. On the deck the hand aims and its trigger fires;
+// on the dragon fight the thumbstick steers. NOT TRIED in a headset on this PC: the first try is the owner's. ----
+const XR = { ok: false, on: false, session: null, pulls: 0, overAt: 0, swellHeld: false }; G.xr = XR;
 // (asked once, when this level first starts: asked at every page start it cost the first seconds their smoothness on the PC of the tests)
 function askXr() { if (XR.asked || !navigator.xr || !navigator.xr.isSessionSupported) return; XR.asked = true; navigator.xr.isSessionSupported('immersive-vr').then((ok) => { XR.ok = !!ok; $('h-vr').classList.toggle('hidden', !XR.ok); }).catch(() => {}); }
 async function enterXr() {
-  if (XR.on || !XR.ok || !deckOn()) return;
+  if (XR.on || !XR.ok || !xrLevelOn()) return;
   try {
     const session = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'] });
     XR.session = session; XR.on = true; session.addEventListener('end', leaveXr);
     last = null; stage.renderer.setAnimationLoop(frame); await stage.enterXr(session);   // the loop is handed over BEFORE the session starts: the renderer then stops its page loop by itself (handed over after, two loops ran at once: the smoke test's part l found it)
-    G.paused = false; restartCurrent();                        // the fight begins again, in the headset, still Coastal Run: Iron Hawk
+    G.paused = false; restartCurrent();                        // the fight begins again in the headset (Iron Hawk or The Worldbearer)
   } catch (e) { const was = XR.on; XR.on = false; XR.session = null; if (was) { stage.renderer.setAnimationLoop(null); stage.exitXr(); last = null; requestAnimationFrame(frame); } toast('The headset did not start: ' + String((e && e.message) || e).slice(0, 80), 6000); }
 }
 function leaveXr() { if (!XR.on) return; XR.on = false; XR.session = null; stage.renderer.setAnimationLoop(null); stage.exitXr(); last = null; G.dirty = true; requestAnimationFrame(frame); }
 // after a fight in the headset no results screen can be seen there: a new pull of the trigger, two and a half seconds on, starts it again
-function xrAgain() { const F = G.rescue; if (!F || F.kind !== 'deck' || !F.over || stage.xrInput.pulls === XR.pulls || performance.now() - XR.overAt < 2500 || G.rescueStarting) return; XR.pulls = stage.xrInput.pulls; restartCurrent(); }
+function xrAgain() { const F = G.rescue; if (!F || (F.kind !== 'deck' && F.kind !== 'boss') || !F.over || stage.xrInput.pulls === XR.pulls || performance.now() - XR.overAt < 2500 || G.rescueStarting) return; XR.pulls = stage.xrInput.pulls; restartCurrent(); }
 // one step of the fight's input: the computer's gunner (tests and film), or the player's hand
 function deckInput(F) {
   if (!G.auto) applyDeckLane(F);
@@ -1187,7 +1235,7 @@ function onRescueEvent(e) {
     case 'throw': sound.sfx('alarm'); break;
     case 'fire': if (e.hit) { sound.sfx('ram'); hudMsg(`HIT: HULL ${Math.max(0, e.hull)} OF ${FIGHT.hull}`, 'bad', 4); pulse(E.edge, 'hit'); } else sound.sfx('splash'); break;
     case 'crystal': sound.sfx(e.broken ? 'sunk' : 'hit'); if (e.broken) { hudMsg(e.left ? `CRYSTAL BROKEN: ${e.left} LEFT` : 'THE LAST CRYSTAL IS BROKEN', 'good', 4); pulse(E.place, 'up'); pulse(E.boost, 'tick'); } break;
-    case 'bossEnd': sound.sfx(e.won ? 'finish' : 'miss'); hudMsg(e.won ? 'THE BOSS IS BEATEN' : e.hull <= 0 ? 'YOUR YACHT IS SUNK' : 'TIME IS UP', e.won ? 'good' : 'bad', 5, true); G.resultsAt = performance.now() + 3000; stage.setCameraMode('orbit'); break;
+    case 'bossEnd': XR.pulls = stage.xrInput.pulls; XR.overAt = performance.now(); sound.sfx(e.won ? 'finish' : 'miss'); hudMsg(e.won ? 'THE BOSS IS BEATEN' : e.hull <= 0 ? 'YOUR YACHT IS SUNK' : 'TIME IS UP', e.won ? 'good' : 'bad', 5, true); G.resultsAt = performance.now() + 3000; if (!XR.on) stage.setCameraMode('orbit'); break;
     default: return false;
   }
   return true;
@@ -1437,7 +1485,7 @@ function paintMenu() {
         + `<span class="medal"><span class="medal-dot ${medal || 'none'}"></span></span><b>${Lv.title || Lv.name}</b><small>${line}</small><small>${best ? bestText(best) : 'Not played yet'}</small></button>`; };
     if (voyTab) $('m-courses').innerHTML = VOYAGE_KEYS.map((k) => card(VOYAGES[k], VOYAGES[k].trip[0].toUpperCase() + VOYAGES[k].trip.slice(1), (b) => `Best: ${b.saved} of 3 harmonies, ${((s.leaves || {})[k] || []).filter(Boolean).length} of 9 leaves`)).join('');
     else $('m-courses').innerHTML = card(ARENA, 'Nine llamas and three of the crew leave the ship', (b) => `Best: ${b.saved} of ${b.total} safe`)
-      + card(DRAGON, 'A boss on a dragon the size of an island', (b) => `Best: ${b.saved} of ${b.total} crystals`)
+      + card(DRAGON, 'A swimming boss the size of an island', (b) => `Best: ${b.saved} of ${b.total} crystals`)
       + card(LEVI, 'A sea guardian in three phases', (b) => `Best: ${b.saved} % of its health`)
       + card(HAWK, 'On the deck with a gun: a gunship above, something below', (b) => `Best: ${b.saved} % of its armour`);
   } else
@@ -1495,7 +1543,7 @@ function paintSettings() {
 }
 function settingsClick(e) {
   const b = e.target.closest('button'), box = b && b.closest('[data-set]'); if (!box) return; sound.resume(); sound.sfx('click');
-  const k = box.dataset.set, v = b.dataset.v; settings()[k] = v === 'true' ? true : v === 'false' ? false : v;
+  const k = box.dataset.set, v = b.dataset.v; settings()[k] = v === 'true' ? true : v === 'false' ? false : v; if (k === 'swell') G.swellQuery = false;
   if (k === 'steering') { if (v === 'touch') controls.setMode('touch'); else if (controls.tiltAvailable() && controls.tilt.cal) controls.setMode('tilt'); else if (v === 'tilt') toast(controls.tiltAvailable() ? 'Press "Set straight ahead again".' : 'No motion data on this device: touch steering stays on.'); }
   applySettings(); saveNow(); paintSettings(); paintControlsHint();
 }
@@ -1506,7 +1554,7 @@ function cardText() {
   L.push(`Picture: tier ${stage.tierKey} (${s.quality}), render ${stage.renderSize()} at scale ${stage.scale}, bloom pipeline ${stage.post.enabled ? 'on' : 'off'} (half-float targets ${stage.post.hdr ? 'yes' : 'no'}) | refresh seen ${G.refresh ? (1000 / G.refresh.interval).toFixed(1) + ' Hz' + (G.refresh.snapped ? '' : ' (not a usual rate)') + (G.refresh.interval > 30 ? ': 30 Hz, Low Power Mode or a slow frame' : '') : '?'}, measured ${G.probes}x | draw calls ${stage.stats.calls}, triangles ${stage.stats.triangles} | GPU objects: ${mem.geometries} geometries, ${mem.textures} textures, ${stage.renderer.info.programs ? stage.renderer.info.programs.length : '?'} programs`);
   L.push(`Governor changes [s, scale, tier, why]: ${gov.changes.length ? gov.changes.map((c) => c.join(' ')).join('; ') : 'none'}`);
   L.push(`Steering: ${I.mode} (setting ${s.steering}) | permission ${I.perm ? `${I.perm.motion}/${I.perm.orientation}` : 'not asked'} | gyro ${I.tilt.gyro} | events/s motion ${I.rates.mot.toFixed(0)}, orientation ${I.rates.ori.toFixed(0)} | interval ${I.tilt.interval || '?'} | calibrations ${I.tilt.calOk} ok, ${I.tilt.calRejected} refused${I.tilt.cal ? ` (last: moved ${I.tilt.cal.spread} deg, tilted back ${I.tilt.cal.tiltBack} deg)` : ''} | recentres ${I.recentres} | full lock ${I.maxDeg} deg, reverse ${I.invert ? 'on' : 'off'}`);
-  L.push(`Sound: ${s.sound ? 'on' : 'off'}, music ${s.music ? 'on' : 'off'}, engine ${sound.state}, audio session ${sound.session}, effects played ${sound.tones} | screen lock ${PF.wake.state} (taken away by the phone ${PF.wake.releases}x, let go by the game ${PF.wake.given}x)${G.wakeTold ? ', the player was told to touch the screen' : ''} | storage ${G.storage ? 'ok' : 'FAILED'} | camera ${s.camera}, motion ${s.motion} | shake ${feedback.settings.shake} ${Math.round(feedback.settings.shakeStrength * 100)}% ${feedback.settings.shakeStyle} | flash ${feedback.settings.flash.toFixed(2)} | vignette ${feedback.settings.vignette} | haptics ${feedback.settings.haptics} ${Math.round(feedback.settings.hapticStrength * 100)}%`);
+  L.push(`Sound: ${s.sound ? 'on' : 'off'}, music ${s.music ? 'on' : 'off'}, engine ${sound.state}, audio session ${sound.session}, effects played ${sound.tones} | screen lock ${PF.wake.state} (taken away by the phone ${PF.wake.releases}x, let go by the game ${PF.wake.given}x)${G.wakeTold ? ', the player was told to touch the screen' : ''} | storage ${G.storage ? 'ok' : 'FAILED'} | camera ${s.camera}, motion ${s.motion} | shake ${feedback.settings.shake} ${Math.round(feedback.settings.shakeStrength * 100)}% ${feedback.settings.shakeStyle} | flash ${feedback.settings.flash.toFixed(2)} | vignette ${feedback.settings.vignette} | VR swell ${s.swell === 'off' ? 'full' : 'comfort'} | haptics ${feedback.settings.haptics} ${Math.round(feedback.settings.hapticStrength * 100)}%`);
   if (!G.lastRuns.length) L.push('Runs: none yet');
   G.lastRuns.forEach((r, i) => L.push((r.mode === 'deck' ? `Run ${i + 1} ${r.course} ${COASTAL_NAME} ${r.tune} (${r.steer}), fury ${r.difficulty}: ${r.why}, armour taken ${r.saved} %, half ${r.half}, hull ${r.hull}/${DECK.hull}, time ${r.time ?? '-'} s, shots ${r.hits}/${r.shots}, rockets down ${r.down}, passes broken ${r.breaks}/${r.passes}, stuns ${r.stuns}, bites ${r.bites}, flares wasted ${r.wasted}, left ${r.flares}`
     : r.mode === 'levi' ? `Run ${i + 1} ${r.course} boss ${r.tune} (${r.steer}), fury ${r.difficulty}: ${r.why}, health taken ${r.saved} %, phase ${r.phase}, hull ${r.hull}/${LFIGHT.hull}, time ${r.time ?? '-'} s, stuns ${r.stuns}, rams ${r.rams}, cannon hits ${r.hits}/${r.shots}, top ${r.topKmh} km/h, boost ${r.boostS} s`
@@ -1538,9 +1586,12 @@ function stepRace(race, run) {
     race.events.length = 0; return;
   }
   if (G.auto || (G.rescue && G.rescue.handover && !G.rescue.over)) { if (G.rescue) G.rescue.pilot(AUTO); else race.drive(race.boats[race.player], AUTO); race.step(AUTO.steer, AUTO.brake, AUTO.boost); }
-  else race.step(controls.steer, controls.brake, controls.boost);
+  else {
+    const xrSteer = (XR.on && dragonOn() && Number.isFinite(XR.steer)) ? XR.steer : null;
+    race.step(xrSteer !== null ? xrSteer : controls.steer, controls.brake, controls.boost);
+  }
   if (G.rescue && G.rescue.kind === 'deck') deckInput(G.rescue);
-  if (G.rescue) G.rescue.step();
+  syncBossSwell(); if (G.rescue) G.rescue.step();
   if (G.rescue && G.rescue.kind === 'deck' && G.rescue.laneMoving) feedback.comfort(0.58, performance.now());
   if (G.ghost && !G.ghost.race.done) { const gh = G.ghost, k = gh.race.step_; if (k < gh.steer.length) gh.race.step(gh.steer[k] / 100, gh.flags[k] & 1, (gh.flags[k] >> 1) & 1); gh.race.events.length = 0; }
   // when each boat passes each 10 m mark, for the time gaps of the display (P13)
@@ -1575,7 +1626,7 @@ function simulate(dt) {
     // of the player's sails on (afterglow) so the sea never stands still (T-07)
     G.acc += dt;
     while (G.acc >= DT) {
-      race.step(0, 0, 0); if (G.rescue) G.rescue.step(); for (const e of race.events) stage.onEvent(e); race.events.length = 0; G.acc -= DT;
+      race.step(0, 0, 0); syncBossSwell(); if (G.rescue) G.rescue.step(); for (const e of race.events) stage.onEvent(e); race.events.length = 0; G.acc -= DT;
       if (race.done && G.mode === 'demo') { startDemo(G.demoCourse); break; }
     }
     sound.frame({ active: false });
@@ -1605,7 +1656,7 @@ function pollPad() {
 }
 function frame(ts) {
   if (!G.film && !XR.on) requestAnimationFrame(frame);          // in the headset the renderer calls this, on the headset's clock
-  if (XR.on) { xrAgain(); pollDeckStick(); }
+  if (XR.on) { xrAgain(); pollDeckStick(); pollDragonStick(); pollXrSwellToggle(); if (typeof stage.tickXrCue === 'function') stage.tickXrCue(performance.now()); }
   pollPad();
   // The shore is the page until Play. The film in the hero is the motion; the sea waits.
   if (!G.film && !XR.on && $('site') && !document.body.classList.contains('in-game')) return;

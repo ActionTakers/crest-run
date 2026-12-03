@@ -1,6 +1,6 @@
 {
   "regen": "REGEN_SIM_FIXTURES=1 node --test tests/boss.test.mjs",
-  "about": "Stand-in pilot on the World Dragon. One bucket is 120 ticks (1s). hash is sha256 of the JSON lines of events and state in that bucket, with every number rounded to 1e-4 so Node 22 and Node 24 agree. ammo and flares are null: this fight has neither stock. Regenerate on Node 22 with the regen command. Do not edit by hand.",
+  "about": "Stand-in pilot on the Worldbearer. One bucket is 120 ticks (1s). hash is sha256 of the JSON lines of events and state in that bucket, with every number rounded to 1e-4 so Node 22 and Node 24 agree. ammo and flares are null: this fight has neither stock. Regenerate on Node 22 with the regen command. Do not edit by hand.",
   "sim": "boss",
   "bucketTicks": 120,
   "script": {
@@ -8,12 +8,12 @@
     "seed": 9,
     "steer": true
   },
-  "ticks": 10532,
-  "digest": "9759799ab2c4d0f873111f38d631562f10ef83f6d6d9a6ecf8ae5c1f8b1d0bf1",
+  "ticks": 27891,
+  "digest": "3c75ed7907503cb9bab5d7a82f20e906eaf83fe3262b5c47f0b346c38f9d3c91",
   "buckets": [
     {
       "tick": 120,
-      "hash": "92857e3d5a9d05606df61c0d3683feb1bbdf4134ec781e4024f003f77cb9e643",
+      "hash": "59d40d988db77181e9438f317dd2bf84dbed8d9b7a22c53b521fa4094ac95cee",
       "t": 0,
       "events": 0,
       "hull": 5,
@@ -23,7 +23,7 @@
     },
     {
       "tick": 240,
-      "hash": "92857e3d5a9d05606df61c0d3683feb1bbdf4134ec781e4024f003f77cb9e643",
+      "hash": "59d40d988db77181e9438f317dd2bf84dbed8d9b7a22c53b521fa4094ac95cee",
       "t": 0,
       "events": 0,
       "hull": 5,
@@ -33,7 +33,7 @@
     },
     {
       "tick": 360,
-      "hash": "92857e3d5a9d05606df61c0d3683feb1bbdf4134ec781e4024f003f77cb9e643",
+      "hash": "59d40d988db77181e9438f317dd2bf84dbed8d9b7a22c53b521fa4094ac95cee",
       "t": 0,
       "events": 0,
       "hull": 5,
@@ -43,7 +43,7 @@
     },
     {
       "tick": 480,
-      "hash": "7a39a03a121d2617ad714e4548a83e8e232ea41bcbcc3373d96a7dcf1ed077a8",
+      "hash": "5e65c2c6d032400bf1d31dd9eb86c74b503b4b9429690dbf44972f2662e7c2dd",
       "t": 1,
       "events": 1,
       "hull": 5,
@@ -53,7 +53,7 @@
     },
     {
       "tick": 600,
-      "hash": "a72e4e5176729887ad24d47ba47f3dbddbe6f7796c489a04afe3c1bbc1b9ea65",
+      "hash": "60f88a42017356b5a6ec92439f7489e84f16064ea1e7f7c1e40b75b67b05e79d",
       "t": 2,
       "events": 0,
       "hull": 5,
@@ -63,7 +63,7 @@
     },
     {
       "tick": 720,
-      "hash": "3ba3d1d1cbcd55b30d3de05783fd3801b1c208dd4cad0e02f490c235e7f73a5d",
+      "hash": "75b308d5b60b1168c56cfb3c4142d78b9959e2f1070916d351b0533a25beff08",
       "t": 3,
       "events": 0,
       "hull": 5,
@@ -73,9 +73,9 @@
     },
     {
       "tick": 840,
-      "hash": "c3bf5b1ab45b4bf304a9d6685fc46eaf18b55a6b0b3c28f6ea881f64bacf17d5",
+      "hash": "336452fa9214a48906f1beebc077f255d527e58dbc6cf38aac21ae6e282638cd",
       "t": 4,
-      "events": 1,
+      "events": 3,
       "hull": 5,
       "ammo": null,
       "flares": null,
@@ -83,9 +83,9 @@
     },
     {
       "tick": 960,
-      "hash": "8cdc608012682d9831ff063397b007afbfdd89bbf5cc1c309c23db8a69acda39",
+      "hash": "a5d6807986cd3a80af1943c3ecd5295f1efd99aa8f4ad5ecf07182a45230bc66",
       "t": 5,
-      "events": 7,
+      "events": 8,
       "hull": 5,
       "ammo": null,
       "flares": null,
@@ -93,9 +93,9 @@
     },
     {
       "tick": 1080,
-      "hash": "729546d50b90c1545e40f1ec21aea6c52e690371ea648789dc191514519e8c6d",
+      "hash": "8521b7775e57a54834c6bbabf41fae92beaf32edcc9f14c823210cc0275b1ab9",
       "t": 6,
-      "events": 7,
+      "events": 10,
       "hull": 5,
       "ammo": null,
       "flares": null,
@@ -103,9 +103,9 @@
     },
     {
       "tick": 1200,
-      "hash": "7b4ae565d345d322be7196fc725c434fa478b632583f9369c4afee85002a2586",
+      "hash": "86dc8b6673b9305d22f62d20c821887afcdccdd7c3f43a7426c8e403b63bce54",
       "t": 7,
-      "events": 10,
+      "events": 7,
       "hull": 5,
       "ammo": null,
       "flares": null,
@@ -113,9 +113,9 @@
     },
     {
       "tick": 1320,
-      "hash": "2bde7acff277066323b4286831e7009a2e2465938a3ba98ed8b88b1c2c5cb03b",
+      "hash": "8dd3e4aa38cd7f0b74b8d120eab06f474400dd53bada7a7a20c25c0a9a1b655d",
       "t": 8,
-      "events": 3,
+      "events": 4,
       "hull": 5,
       "ammo": null,
       "flares": null,
@@ -123,7 +123,7 @@
     },
     {
       "tick": 1440,
-      "hash": "863e5e9bbffce1f30822ef7076802e8dd94acb0a2996745ed7d14f1ad60cdb2c",
+      "hash": "db99cf50e42640eb566111c35cb3680ec4ac322398e4110e8d53f0d8541bec82",
       "t": 9,
       "events": 1,
       "hull": 5,
@@ -133,7 +133,7 @@
     },
     {
       "tick": 1560,
-      "hash": "73401c6c4e490090bdabd07d4c45cc34d1e7252047f7151c339b23289613cda3",
+      "hash": "aecd297ca34c40b2da5c9936e1aefba4b0c1b1739fc31852d9cabdaafa446cdb",
       "t": 10,
       "events": 0,
       "hull": 5,
@@ -143,7 +143,7 @@
     },
     {
       "tick": 1680,
-      "hash": "59a066b560f8eaaf4f02629c49e89f9a69d26300dc1a3ddb3a42768c701cf51a",
+      "hash": "061ebf918b04d360a57cc084bced04a27518f91de36746a46fc000086f4acfb1",
       "t": 11,
       "events": 1,
       "hull": 5,
@@ -153,7 +153,7 @@
     },
     {
       "tick": 1800,
-      "hash": "8d33cb72e2197699b541947470f825e889e3dc5e6d365ca735dce40900cd66aa",
+      "hash": "be8e64f2ef2d1755d61add8bb37b74f8d5a0e4fb53415b9fbdff449c5ddc5d8a",
       "t": 12,
       "events": 2,
       "hull": 5,
@@ -163,7 +163,7 @@
     },
     {
       "tick": 1920,
-      "hash": "a5e3aa16c1fa6d0a3d3080175abcb8ccee38b4d3bf05a76c7c01db393b57ae0d",
+      "hash": "163b3577cd547a3de2ca518aa099e183eb3d82d1f88b63e40bae82b5a61e4fde",
       "t": 13,
       "events": 1,
       "hull": 5,
@@ -173,7 +173,7 @@
     },
     {
       "tick": 2040,
-      "hash": "d508c42af8753c5de20260e1fe56f72ef08eb3d8f1b5b3996b7624be27a8d4e0",
+      "hash": "ad6190efc40480a7c1f0892c97459a1a013585f777e93bc0494aa238587e24f6",
       "t": 14,
       "events": 0,
       "hull": 5,
@@ -183,9 +183,9 @@
     },
     {
       "tick": 2160,
-      "hash": "a2a169465c386a45ba866a22e883142181287ec65e1927bedef9f6c1abb23c4a",
+      "hash": "74915c67dfd49afb2d744af86fd8508dbe8f30fb49338d88d359ae19fc7e13a2",
       "t": 15,
-      "events": 2,
+      "events": 1,
       "hull": 5,
       "ammo": null,
       "flares": null,
@@ -193,9 +193,9 @@
     },
     {
       "tick": 2280,
-      "hash": "dbb48616c593b246f16cfd5b9b440d1c11ae666c3a5f10037a6c31da8c7a27c7",
+      "hash": "ad1ba640257f406fcd8c17d47f6759c6ef1313fbf87128d90201144f63f27392",
       "t": 16,
-      "events": 9,
+      "events": 2,
       "hull": 5,
       "ammo": null,
       "flares": null,
@@ -203,9 +203,9 @@
     },
     {
       "tick": 2400,
-      "hash": "bb2fa9418e4e7d704e9a9418cf01aaf42fa3e571c04b376251bef9278538843a",
+      "hash": "9f629af6aeb0607dcc67341a16eeeaa16507de60984156c371bace5197ee3178",
       "t": 17,
-      "events": 13,
+      "events": 1,
       "hull": 5,
       "ammo": null,
       "flares": null,
@@ -213,148 +213,408 @@
     },
     {
       "tick": 2520,
-      "hash": "913d57e84a7de31d578c03a2f2406255082c5b69e6069e61cb09bac03958c296",
+      "hash": "56c5afc6a08fa67e57fd60a79a062d951856555d0c2eed48eee2a724dda82c75",
       "t": 18,
-      "events": 12,
+      "events": 0,
       "hull": 5,
       "ammo": null,
       "flares": null,
-      "broken": 2
+      "broken": 1
     },
     {
       "tick": 2640,
-      "hash": "8f012bfbd9ac3a1f571468e00fa2b8dcc0a39e4064bd05fc9fd0ed9b8a6436ad",
+      "hash": "6c6734761dcda61f733e241f4174f632067c48115c1d21ab70c994cc608a0804",
       "t": 19,
-      "events": 10,
+      "events": 1,
       "hull": 5,
       "ammo": null,
       "flares": null,
-      "broken": 2
+      "broken": 1
     },
     {
       "tick": 2760,
-      "hash": "856943fae03a9e0e0aaab25160779d1caf911a835bac6cb2d2f718e61cd4adf2",
+      "hash": "cc8dae136e65d772f8a6a6a1d5fece34d66b29dd82661e378d7279da440f0458",
       "t": 20,
-      "events": 9,
+      "events": 2,
       "hull": 5,
       "ammo": null,
       "flares": null,
-      "broken": 2
+      "broken": 1
     },
     {
       "tick": 2880,
-      "hash": "5ae6a08c8c86c76608720bff765668f879b541e4edceb2ae50f38c6832ee9be8",
+      "hash": "dfb2ceebd71254460a455da814178fcf8ff764c71c0b8473d187532116213ae1",
       "t": 21,
-      "events": 18,
+      "events": 3,
       "hull": 5,
       "ammo": null,
       "flares": null,
-      "broken": 2
+      "broken": 1
     },
     {
       "tick": 3000,
-      "hash": "91a21b4af9adf169696d22a4f254412a5ec844277db217238a4237c85178378e",
+      "hash": "baaff0fcc931354ba43813795826667545546067c7b12d6e1f19f7de9cf1d6c1",
       "t": 22,
+      "events": 0,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 1
+    },
+    {
+      "tick": 3120,
+      "hash": "40094fae522af946f22932c0733b4e9c45dffaaafd2e631234a92c8de1607d28",
+      "t": 23,
+      "events": 2,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 1
+    },
+    {
+      "tick": 3240,
+      "hash": "0be2de3593c6c35cbd6740df60a43a6c364350e90ee575fb26e2e737a5076d7a",
+      "t": 24,
+      "events": 6,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 1
+    },
+    {
+      "tick": 3360,
+      "hash": "6dacc743d2b6a5dba05f5ade411220eada71a6518991cbd600aad8256c49012f",
+      "t": 25,
       "events": 17,
       "hull": 5,
       "ammo": null,
       "flares": null,
-      "broken": 2
-    },
-    {
-      "tick": 3120,
-      "hash": "ea8a3bafb04ca99d20791ad7987a3f38a2bc99bce1600047380c7d8511adbd9f",
-      "t": 23,
-      "events": 7,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 2
-    },
-    {
-      "tick": 3240,
-      "hash": "382fb575f8bb9753156380985a048e218d33fac9866a17aabea8f149400faffe",
-      "t": 24,
-      "events": 9,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 2
-    },
-    {
-      "tick": 3360,
-      "hash": "1c5873fa880f3bf7b4f91097843832078591e42c16fe932416095562ee4d6e11",
-      "t": 25,
-      "events": 14,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 2
+      "broken": 1
     },
     {
       "tick": 3480,
-      "hash": "874d64e6389efc36e8710d27a51f50a8bdfb9f704781b5c72c3e7ccd8f8e3127",
+      "hash": "988a37ff238fa1f572a00792066e7f47b8199fa1b3bac66b3541010a3c750112",
       "t": 26,
-      "events": 0,
-      "hull": 4,
+      "events": 18,
+      "hull": 5,
       "ammo": null,
       "flares": null,
-      "broken": 2
+      "broken": 1
     },
     {
       "tick": 3600,
-      "hash": "cd4daf33e9ff957daf041bef4237fd63d7d8cbc8c618b8dde67845f5cef0c1f6",
+      "hash": "2ed7cf043627c697297aaebe54c9c5362e6aab7dc1e14171bead464d360d2dfa",
       "t": 27,
-      "events": 1,
-      "hull": 4,
+      "events": 5,
+      "hull": 5,
       "ammo": null,
       "flares": null,
-      "broken": 2
+      "broken": 1
     },
     {
       "tick": 3720,
-      "hash": "2924110e4cdd572e10cdbba61314efa5f31a9184ab2d007ea71b2f9c566d9f2d",
+      "hash": "7b2f21673561516e26c316423ed0f4407d0c57b03f88f1a4995819bce1d44f8d",
       "t": 28,
-      "events": 9,
-      "hull": 4,
+      "events": 11,
+      "hull": 5,
       "ammo": null,
       "flares": null,
-      "broken": 2
+      "broken": 1
     },
     {
       "tick": 3840,
-      "hash": "786273024a623850312c9c32695f0003bf5ffea2409ad809b227b8598bcec124",
+      "hash": "d3e7f412146174eeb6e584be509c787dfd24fe0b68729823a375d30c9917c3ea",
       "t": 29,
-      "events": 9,
-      "hull": 4,
+      "events": 2,
+      "hull": 5,
       "ammo": null,
       "flares": null,
-      "broken": 2
+      "broken": 1
     },
     {
       "tick": 3960,
-      "hash": "0e75965eea202862c6d0f2179533f07455375db373a1d20258e380de1693570b",
+      "hash": "e9e81de8a7860a57765f26a139e5d0e019554073e9aca4c6eaa27460047f8db8",
       "t": 30,
-      "events": 18,
-      "hull": 4,
+      "events": 0,
+      "hull": 5,
       "ammo": null,
       "flares": null,
-      "broken": 2
+      "broken": 1
     },
     {
       "tick": 4080,
-      "hash": "5e830f3a749a8a9371d22ce4935825e76914e18289f46fab35fa57dbb75736d8",
+      "hash": "c1ba8ba7781354dd94451a9d1320b723a2ffb1c24bd40471b562040809363b3f",
       "t": 31,
-      "events": 3,
-      "hull": 4,
+      "events": 1,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 1
+    },
+    {
+      "tick": 4200,
+      "hash": "acbb83e5bc76e94b5692bf788c290f78f8e69d9bfecb7a47801a2bd35b915845",
+      "t": 32,
+      "events": 9,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 1
+    },
+    {
+      "tick": 4320,
+      "hash": "e08b114386ac24b0ddd303e0992ae55f6d21a8bfc96af38a8f59302b8b42a55b",
+      "t": 33,
+      "events": 6,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 1
+    },
+    {
+      "tick": 4440,
+      "hash": "fe1f8404c184e98a2b3fcb4fc6950dd2a42295add1f419a21a66404c0819688b",
+      "t": 34,
+      "events": 0,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 1
+    },
+    {
+      "tick": 4560,
+      "hash": "426439f54c1ab720e20d36e21738386ccb56641d0468b581c43ca14632a03f12",
+      "t": 35,
+      "events": 1,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 1
+    },
+    {
+      "tick": 4680,
+      "hash": "8b27e200bb0776725d070f9784cf38b98388b4224f714c0f3e616c6e8ccdbf75",
+      "t": 36,
+      "events": 11,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 1
+    },
+    {
+      "tick": 4800,
+      "hash": "da5f632a579a8bf8913d44782195cdb25ee0622c0ba057fc30213e05d2e83015",
+      "t": 37,
+      "events": 6,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 1
+    },
+    {
+      "tick": 4920,
+      "hash": "38090a62e87b0cac173c4a4c8420c309db854cc3653e9d0247f1c90981c393fe",
+      "t": 38,
+      "events": 9,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 1
+    },
+    {
+      "tick": 5040,
+      "hash": "c5e88f9be7c5ff5a154bb94ccb02ac8b4e7dcb88736612ba324f3b171c70857d",
+      "t": 39,
+      "events": 10,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 1
+    },
+    {
+      "tick": 5160,
+      "hash": "63afbf704299109dd778e1cd62d4b91d0e0a9245c0d264084daf9a51ca570762",
+      "t": 40,
+      "events": 6,
+      "hull": 5,
       "ammo": null,
       "flares": null,
       "broken": 2
     },
     {
-      "tick": 4200,
-      "hash": "6a01e99dabcbf6c53a0805d5d9deed5902afebfde138181bbc3f61cfe11ac109",
-      "t": 32,
+      "tick": 5280,
+      "hash": "31c4ec4ae1b9b4a7f688f27ab68fded5e2c5fdd68c7effb330207be5584e0dde",
+      "t": 41,
+      "events": 1,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 5400,
+      "hash": "8cce24aa30aa704ad4056494626cb77a039aba76152984e59fe509e6052d58ac",
+      "t": 42,
+      "events": 1,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 5520,
+      "hash": "335a8f07cda2d9b42bfa24400d27e9f35c5e2130654c2e45bd1330a55a6f04e2",
+      "t": 43,
+      "events": 0,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 5640,
+      "hash": "f7d18d2f79671b849e2574b6c6643be5a58ef7f5c52e5f2aaf34c2d4140c8ad3",
+      "t": 44,
+      "events": 11,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 5760,
+      "hash": "a4b558c5dd5013617b0955a0fb1f1ad9ef28d27d4e83fc951afc62e5147ee912",
+      "t": 45,
+      "events": 0,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 5880,
+      "hash": "55db97ee65631f644c8d15e034dd3f1f6672f98fd091b6ce4391a10957d67ca5",
+      "t": 46,
+      "events": 1,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 6000,
+      "hash": "c278f02e25e4cc68abb8e80e7f7ee7d26172740b37ecba26cc982b0bef6ca163",
+      "t": 47,
+      "events": 2,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 6120,
+      "hash": "be3698ba04e5abc25ffa7b024069c8aea2c7dd7bb0319d3022f53454a951d6b5",
+      "t": 48,
+      "events": 11,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 6240,
+      "hash": "ffd9bf1db7232795f64989831b1ef0d2f85461be20a42dc358c530cd630823ba",
+      "t": 49,
+      "events": 0,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 6360,
+      "hash": "3f951a6d2af03f2d30b41472427b6dcc77dce6e1d11fb3918e4ff7d058852b98",
+      "t": 50,
+      "events": 1,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 6480,
+      "hash": "650d7cf9c325b9146dbee25cc71052549b2b36bd3c73b121ebd701827fd93168",
+      "t": 51,
+      "events": 2,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 6600,
+      "hash": "41385eae3b03f304f1f0653f744ddb3dce26919a02b82bc7cb004c31acda9237",
+      "t": 52,
+      "events": 9,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 6720,
+      "hash": "28be0bcc5f52b2a2cc5cde8185d68319d437ab6b012d6a63d49d2d12faf0723f",
+      "t": 53,
+      "events": 0,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 6840,
+      "hash": "314c13eb684a4f72e4ab872ed4c5eb88382ab7a1536e0bb4ee08014a5a5aa761",
+      "t": 54,
+      "events": 1,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 6960,
+      "hash": "de4496da48b454ce118e5361f80eb918312337fef811c120afbf5bbaedbe362f",
+      "t": 55,
+      "events": 2,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 7080,
+      "hash": "aad1cf951413520e14b57d3a857ae4630b0a261faccba8d3c71749e7e31c7428",
+      "t": 56,
+      "events": 14,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 7200,
+      "hash": "1e44bed801e7ff5ef7afda3a17296596eb2613bf0fbeaea9d148a83b548829d2",
+      "t": 57,
+      "events": 18,
+      "hull": 5,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 7320,
+      "hash": "a8e4ec3f1838619b6d1c4ffdd7d58b966896211fa5ee062edaf5579ed6deb7ac",
+      "t": 58,
       "events": 11,
       "hull": 4,
       "ammo": null,
@@ -362,19 +622,9 @@
       "broken": 2
     },
     {
-      "tick": 4320,
-      "hash": "b201dc81c3c0d7b468e3d790f651ad019aed3b68045eddc270eb718b7936c7de",
-      "t": 33,
-      "events": 9,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 2
-    },
-    {
-      "tick": 4440,
-      "hash": "4f1df6b558d723e30f2204164ffd496c5731a807df5db03038c7a78750233ddc",
-      "t": 34,
+      "tick": 7440,
+      "hash": "21c0f88bc39fd382d1bb3b52879116070c2edec906904299523c5d62deaecf20",
+      "t": 59,
       "events": 7,
       "hull": 4,
       "ammo": null,
@@ -382,29 +632,19 @@
       "broken": 2
     },
     {
-      "tick": 4560,
-      "hash": "53b64fdafd4e5510944b33e6fe0cb0d8e5614eaef51ba1f86def6349390996d2",
-      "t": 35,
-      "events": 1,
+      "tick": 7560,
+      "hash": "9239e3005d1cea39328b1c8456fd3ed55a25220ed8e70dfee95379466a2bd896",
+      "t": 60,
+      "events": 10,
       "hull": 4,
       "ammo": null,
       "flares": null,
       "broken": 2
     },
     {
-      "tick": 4680,
-      "hash": "7f576c084f6dfc00bb9ce9991c65a2accc315a1f4377b55220b4d8ecda2da7fc",
-      "t": 36,
-      "events": 3,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 2
-    },
-    {
-      "tick": 4800,
-      "hash": "570c1860a725867f30036d1a6b042e894c91d116b55a8111f4a60427e50e81db",
-      "t": 37,
+      "tick": 7680,
+      "hash": "00f11b921efcd050013865d41a9b67986afe8e5cb88e8f42b146d0957d3c9640",
+      "t": 61,
       "events": 0,
       "hull": 4,
       "ammo": null,
@@ -412,9 +652,9 @@
       "broken": 2
     },
     {
-      "tick": 4920,
-      "hash": "173fd53453495129bb3ab6baf4ac9a68cf2be352b43996a3b8a6439d180c92fe",
-      "t": 38,
+      "tick": 7800,
+      "hash": "48025bbecce4b07ab18383ec9d45f7df6ed5c5084b4071ab4f8ef8da92cb3ccf",
+      "t": 62,
       "events": 1,
       "hull": 4,
       "ammo": null,
@@ -422,9 +662,29 @@
       "broken": 2
     },
     {
-      "tick": 5040,
-      "hash": "b76a405e227a5283735708c387d5b2746b7e0325479c1970027db0146d97ed10",
-      "t": 39,
+      "tick": 7920,
+      "hash": "50d8bf76f453bb4a97891e0c29364c93e551aba3d1adf079227270f7c68aa8f8",
+      "t": 63,
+      "events": 5,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 8040,
+      "hash": "b80272519d97d9878562367d87061e8bbdd6225711c37b7232b857327bf8f884",
+      "t": 64,
+      "events": 8,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 8160,
+      "hash": "1064228a74220ae00972cfed796fa076834abd47460939c36542cc743f05970a",
+      "t": 65,
       "events": 0,
       "hull": 4,
       "ammo": null,
@@ -432,159 +692,259 @@
       "broken": 2
     },
     {
-      "tick": 5160,
-      "hash": "33df5f98d0fbb5a431a7ae52a9f3fb0ac75c027eceba348c307f4373977aab00",
-      "t": 40,
-      "events": 3,
+      "tick": 8280,
+      "hash": "2303d99514f7846eef64b493d0dd93c41ca22e10692a02a71efc380dbb8d008e",
+      "t": 66,
+      "events": 1,
       "hull": 4,
       "ammo": null,
       "flares": null,
       "broken": 2
     },
     {
-      "tick": 5280,
-      "hash": "126d338c07e62400ddd0b4de079eacca4922b5ec17c1ca825000027ac99ee271",
-      "t": 41,
-      "events": 0,
+      "tick": 8400,
+      "hash": "f77fa798de83ec712363f6d58ca4187d82242fd522b1756d5c23ece4deb1955f",
+      "t": 67,
+      "events": 8,
       "hull": 4,
       "ammo": null,
       "flares": null,
       "broken": 2
     },
     {
-      "tick": 5400,
-      "hash": "d9b0d83f73a8df9f0ac960a75d9b1b955c14ffb773b40b871d7bb6e2bdc99175",
-      "t": 42,
-      "events": 6,
+      "tick": 8520,
+      "hash": "9d44c18f0f92908c20cb1e0983a61093061a4ee01243118276ae6dacdfbffed0",
+      "t": 68,
+      "events": 5,
       "hull": 4,
       "ammo": null,
       "flares": null,
       "broken": 2
     },
     {
-      "tick": 5520,
-      "hash": "0e6a83e24fd9f10f73b176937d82eab145e50c3df83e095552816e5143e5dc58",
-      "t": 43,
-      "events": 3,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 3
-    },
-    {
-      "tick": 5640,
-      "hash": "e99b1734900e4e083734358354d6a7b5ba2e153014602090e3c0a20bfda0572c",
-      "t": 44,
-      "events": 3,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 3
-    },
-    {
-      "tick": 5760,
-      "hash": "a2de922aeb7a9f7f0a6fe7ab659d78745f8db8647fc48110730b2490ca3d8a0a",
-      "t": 45,
-      "events": 0,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 3
-    },
-    {
-      "tick": 5880,
-      "hash": "d02b52a0da5bb8bc2556da770043e051fbc4e8eec838a8383d7bd10d6b681171",
-      "t": 46,
-      "events": 1,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 3
-    },
-    {
-      "tick": 6000,
-      "hash": "1f024917893b02803019cdc346fe75f58459574b693c22abd7499e5a401e08d1",
-      "t": 47,
-      "events": 2,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 3
-    },
-    {
-      "tick": 6120,
-      "hash": "8be9cc3eda76575150f75d8dbfb2b50da46754ab56e5cf272d314962606fc199",
-      "t": 48,
-      "events": 1,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 3
-    },
-    {
-      "tick": 6240,
-      "hash": "69a4010334387bc3d75fecb111b7ead1838387618016168578d6038c7d98702b",
-      "t": 49,
-      "events": 0,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 3
-    },
-    {
-      "tick": 6360,
-      "hash": "6e2c197dacfdae080d8790d46717f14067dcb8411197af8c5491c6b2fc9ed0bd",
-      "t": 50,
-      "events": 1,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 3
-    },
-    {
-      "tick": 6480,
-      "hash": "7bb4eb0c1051dfcd17d8424d7dee1657a2e41acb81341039f4b8812860c15c2c",
-      "t": 51,
-      "events": 2,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 3
-    },
-    {
-      "tick": 6600,
-      "hash": "18233a1c6116a4e410c7ac2ed5370545d26d660a98c62188941584b3c4be12ea",
-      "t": 52,
-      "events": 1,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 3
-    },
-    {
-      "tick": 6720,
-      "hash": "9a6c442e51e6c2e050533a629ad07bd047c79bdeb7f715cbe5a9cadac1dc0b2e",
-      "t": 53,
-      "events": 0,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 3
-    },
-    {
-      "tick": 6840,
-      "hash": "db4bdd2e66629d5271d6a347dd08bf432cecb4553da6042873bbfdc3e4da39bd",
-      "t": 54,
+      "tick": 8640,
+      "hash": "b340959857fd10b98102f00b10561f6802259e26e4aada8899b0217b23a98a78",
+      "t": 69,
       "events": 4,
       "hull": 4,
       "ammo": null,
       "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 8760,
+      "hash": "98ed3b999ff3d919af3e6f7bc52383a8339346a8f44c9896b02d119ab6fde2fb",
+      "t": 70,
+      "events": 11,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 8880,
+      "hash": "ebd9777cd7d127fa43e3dd60ead2ea3d46af583bd8d43f5097c0fcbb5d5fb87a",
+      "t": 71,
+      "events": 21,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 2
+    },
+    {
+      "tick": 9000,
+      "hash": "b56f1e4c568837800bffd9774c78ab0d397519ad6800f1dad0c54727ae3e13bf",
+      "t": 72,
+      "events": 5,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
       "broken": 3
     },
     {
-      "tick": 6960,
-      "hash": "a13ad10ebbfdc9f1fcb736c86d361ae1acf7f562b35174937ea7f46939269e24",
-      "t": 55,
+      "tick": 9120,
+      "hash": "646f3fa858f893dc0925259de18daa7962f25dfcc626a4f1a0dceb9665f1aa70",
+      "t": 73,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 9240,
+      "hash": "e877da30bb33ba37cdeef9f1b9281a076d0e6c3a839e3b11028169abdca7b62b",
+      "t": 74,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 9360,
+      "hash": "7b1dc117b59e31399f2145b4b26c6b2e099ec10888ccaac605279ac38bed91ad",
+      "t": 75,
+      "events": 3,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 9480,
+      "hash": "10839e36fc0aaad2a45b9659e973d6dcad425831b42e09cde917f181badba8fa",
+      "t": 76,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 9600,
+      "hash": "8ff0a043a6f2315fb1cdcb1c341a6343461abd831bac85855472a6bf7ae946f2",
+      "t": 77,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 9720,
+      "hash": "d47fa9648a1b9fb5a6070cb0377d4ae8240cc049650d7c72caa0440f7bbe3d41",
+      "t": 78,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 9840,
+      "hash": "790d4dd3750ebabc77331bf0b75ceb8e2ac68127149b8b504f250f89fd974427",
+      "t": 79,
+      "events": 3,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 9960,
+      "hash": "ae1bb06990c057b321e9942e6dbc56aff4154b77deb8aeeaad3a712deac6fcb0",
+      "t": 80,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 10080,
+      "hash": "584f414ddc4c54294e2ac338109e0e0526c54a4310c50a48467a90a46b80fe6a",
+      "t": 81,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 10200,
+      "hash": "bbbc4e9944e7b21e7c1b5bbd68c9f890cd8f98d12182dc9f9aba54fd58ad71e6",
+      "t": 82,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 10320,
+      "hash": "b0a1cb933132c7c22343357b08da641f1fa04df9a1d864a3494aadeec7fe130d",
+      "t": 83,
+      "events": 7,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 10440,
+      "hash": "04d329a64646effa31cfbdcc4d6f3d8176b4d7ccbb0c8143bbd64a6e8dd11aa9",
+      "t": 84,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 10560,
+      "hash": "91c4cd0f75b0f9513953528a157ce6daca13ee56e20f7b670d1bb5eb3c67887f",
+      "t": 85,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 10680,
+      "hash": "e7eb1f4a5c9895ea8cb0ad31dd790580d87c71c5f403a6ef7e3eaf668304094b",
+      "t": 86,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 10800,
+      "hash": "580f97ba00804e73e8d75c90df3d8606b7dfb97579a3cc50b6717f97ee0180ae",
+      "t": 87,
+      "events": 15,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 10920,
+      "hash": "b1d9dd9b6b2f3c552abe1a80c1db6d360d7d51fc1f11097ec46cbacfaeca4034",
+      "t": 88,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 11040,
+      "hash": "24ad9107438a5f57d1a20dd43a9413a627f77a4bc882450f88ec1fdf7a1791a6",
+      "t": 89,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 11160,
+      "hash": "8ee8464574a489c322b3598d7f0de75e12c09f71e0adddf9cd11b63e8e5f428a",
+      "t": 90,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 11280,
+      "hash": "1b2c8b396e2b1bcd6fe3ef2f1c529f13782d55c7e86b757d38ab7e15024dd7ae",
+      "t": 91,
       "events": 13,
       "hull": 4,
       "ammo": null,
@@ -592,39 +952,459 @@
       "broken": 3
     },
     {
-      "tick": 7080,
-      "hash": "59d9c52d52b141fa9c8f322efbe15d8dba7f3f82da4784f5bf980d3c78e5ff1a",
-      "t": 56,
-      "events": 15,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 4
-    },
-    {
-      "tick": 7200,
-      "hash": "29e5f50aabef93f99b6e96add2736f5452f297cd60dc7baee7cc715815feddee",
-      "t": 57,
+      "tick": 11400,
+      "hash": "d137864f11d353a380f945e6496da9a39a0b73da4e41e7306104139c88a20a68",
+      "t": 92,
       "events": 0,
       "hull": 4,
       "ammo": null,
       "flares": null,
-      "broken": 4
+      "broken": 3
     },
     {
-      "tick": 7320,
-      "hash": "160dcb1a4b5d13e2b2e9195cc543df3e329db860c65960bed31a791ba2052e57",
-      "t": 58,
-      "events": 3,
+      "tick": 11520,
+      "hash": "f186447a7cd1ab509642a4eaa555fc3535c6fe844f5da9a4e0726661ff29c2aa",
+      "t": 93,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 11640,
+      "hash": "9ddcd1d77a468e63179cf7ef2440f29aef3f25192152c915b722e11898254e23",
+      "t": 94,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 11760,
+      "hash": "a603006577bb8228e7c30bc3191416aa9a0cb5f9c2345f734530b26af245f80b",
+      "t": 95,
+      "events": 9,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 11880,
+      "hash": "e86d7e8f25357871b103ebd152e109793cd676f67fbef46ce30d096abfb0325a",
+      "t": 96,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 12000,
+      "hash": "50f427bef22827999fe0546db5e919f5c86935b101e2509dc56af89c82b62906",
+      "t": 97,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 12120,
+      "hash": "a9b31994b606e29ea02be6b43852e172aa7e5e79727018f6cc8d877bde9f344b",
+      "t": 98,
+      "events": 5,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 12240,
+      "hash": "53aa5a35d8dae1ec46e3fa7e82d10cf958924ddfd577592f463c6605094b2c81",
+      "t": 99,
+      "events": 6,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 12360,
+      "hash": "8c02217f5ad250563b3f83f47a13d5d9462700faf10c1cb135258c72b66e2e53",
+      "t": 100,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 12480,
+      "hash": "8cd127f7899101a15b4809c84e1d0211ae7c659c51b2c6fbb776a35cc54bc395",
+      "t": 101,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 12600,
+      "hash": "d63a224d9645d3b429138e8036fd9fe6bd1fcd20f4581939853df70f907caace",
+      "t": 102,
+      "events": 5,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 12720,
+      "hash": "4af3159caaa03dc34e9a43a712a4dc7a0a640bd27abb4647cf9714323b04cfe1",
+      "t": 103,
+      "events": 4,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 12840,
+      "hash": "462b4a03abc095e5ac0620b0d1708eb6261830b299b3bbb0e7f3fa54569ac200",
+      "t": 104,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 12960,
+      "hash": "1d1359f73f8947fc63cdb3fb16238967d206b6af1d39b55ca5df2794d14e3b22",
+      "t": 105,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 13080,
+      "hash": "f731ab2f85c914b49c2d928fb1a7f8f19a71c9627c8792ca3261b3f066f1a21c",
+      "t": 106,
+      "events": 7,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 13200,
+      "hash": "25f5a4a995f5b6fbacfb1c6490149d170a0fcdb94e9ac01e987c997eba2fba7e",
+      "t": 107,
+      "events": 8,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 13320,
+      "hash": "2eff2c694b97280f13ff8afb4e1552145f799a4aa276fad9187a8f7b9e149fdd",
+      "t": 108,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 13440,
+      "hash": "d8bd40f2568ffa82b329ef6aa3cbd57b9575c1a915387d3eaf56e78260c8c284",
+      "t": 109,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 13560,
+      "hash": "6b79e8f1913967c08851618c942ca1e48c27e7c5149eda5a25c5cdd0c083b0ae",
+      "t": 110,
+      "events": 8,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 13680,
+      "hash": "b1fecb9d4b1ef6acfd119101e63b23457145542e7aa5b00128f9e56ae17d6fcf",
+      "t": 111,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 13800,
+      "hash": "a546d799a9ef0ef08c3b240549f15e051cb104759c6b764730d3e3ec661aaf7c",
+      "t": 112,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 13920,
+      "hash": "e2cc26762aa22d2d4f5cbf2f8c7c0aa2db6c12e0bac5128610691c2ab2cb2148",
+      "t": 113,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 14040,
+      "hash": "3b1654c03ec581a26c6854b788c8c91a08c7b1cd7779e39249bfb714c739f86e",
+      "t": 114,
+      "events": 11,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 14160,
+      "hash": "36e777c57d00999cdcfe133ea620a6e7d0dcd3a401f84391b6550b6c21db6027",
+      "t": 115,
+      "events": 4,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 14280,
+      "hash": "a20ef338a5c81744b11f92b00c48531b754817cc5e3f16bd70f71ebcf5642b5d",
+      "t": 116,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 14400,
+      "hash": "7aeddff4dc03581e55cfaf202ab553614978fd02c2e24ae239d3c31be5498530",
+      "t": 117,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 14520,
+      "hash": "5452e07bf00edfd96c4d9783b5f2aae3c2471e2d98ca8bfc1e014354bddc3f07",
+      "t": 118,
+      "events": 11,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 14640,
+      "hash": "87180b8de554ce88a65c13e8e5d3d59eac8f4d004d2b489d362c7f506af1ecf4",
+      "t": 119,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 14760,
+      "hash": "8b01ba9188def6b7eed8a9fea1676863d18c28dfc0e72ebdcde649d13faf81b1",
+      "t": 120,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 14880,
+      "hash": "076a4733847f5e6d92c21ecf1d0dd3d79421e3ae0a606203b46952e9053304b6",
+      "t": 121,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 15000,
+      "hash": "cd5d90e35f0885210dbbb09fdc345e59003901b5908a9ed83843e7c4b4a9eeec",
+      "t": 122,
+      "events": 13,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 15120,
+      "hash": "e7624310c5a4840d5f35e99e7cf9d219ec0714ebf4006b7df660def0b6b3122d",
+      "t": 123,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 15240,
+      "hash": "2d9f9f39ba4b45eddd0667211889b4f9e4f989906e551bde9526b7b901195458",
+      "t": 124,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 15360,
+      "hash": "7a951f4a012daf9d1c7fd16e108025dcd9da7fcb9d48b4047e2351c25ba8c931",
+      "t": 125,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 15480,
+      "hash": "0cc404155367d0e931d66c157d145fcc157ec8d8ac45c944c3b5550210301c20",
+      "t": 126,
+      "events": 13,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 15600,
+      "hash": "b19cd40d8ea7aed4a461a5d42d716a89c18bc0bb5895ff68e79ed7e2c4cb3fe0",
+      "t": 127,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 15720,
+      "hash": "0eeae7cee8739ea1cd02a96f563e97b12725f4f517277f030ccb983abb1e4c03",
+      "t": 128,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 15840,
+      "hash": "100afd67bef333a5b90c4d690717266caff665f97dc2bddea5a8285496deab31",
+      "t": 129,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 15960,
+      "hash": "1a305282407c7fcd2cb37cf798dff1e9a5f05e13401f5c2e02e589e8f78d8ebb",
+      "t": 130,
+      "events": 9,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 16080,
+      "hash": "2ee0bafce2bb464583faca5d6d72fda72065cc03c05d55600f03fd3fe9d7288b",
+      "t": 131,
+      "events": 4,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 16200,
+      "hash": "618aca5cca5e8d5ef9a5a0048dc4fda9a5e134a32e30087420e2afcf843349e2",
+      "t": 132,
+      "events": 9,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 16320,
+      "hash": "97db2ea13b41b44e4836bafe6720360ab43779dfba424e05195e92382a65a371",
+      "t": 133,
+      "events": 11,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 3
+    },
+    {
+      "tick": 16440,
+      "hash": "5c11041309d25a67adac90e59a707dc407795b85a772ab114795dac871ad7205",
+      "t": 134,
+      "events": 11,
       "hull": 4,
       "ammo": null,
       "flares": null,
       "broken": 4
     },
     {
-      "tick": 7440,
-      "hash": "5a7d5397347121797c636a642774f7aea5285a6c5da038c712ac5bab032c21c3",
-      "t": 59,
+      "tick": 16560,
+      "hash": "0d5b9f7488f47276cd2ee89da810897a9f4dbb2fb3161799e7549df8de38aff3",
+      "t": 135,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 16680,
+      "hash": "966f2fbde5ab8fd65e6bcfab33206095ad92aec936a5ff1c42918645a2f0ae64",
+      "t": 136,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 16800,
+      "hash": "a759a625b380a9bd025862db355fae7a8d9331e1d964c56572da4346ef212cb4",
+      "t": 137,
       "events": 2,
       "hull": 4,
       "ammo": null,
@@ -632,9 +1412,79 @@
       "broken": 4
     },
     {
-      "tick": 7560,
-      "hash": "f9b44eea58ea0082f148695b49a0246797b3f84782289d4d35271d36cf2ee596",
-      "t": 60,
+      "tick": 16920,
+      "hash": "17fcd1e7a960a273fb61ce73a1b9b728a5690f60a27b7bda4a5cfb3c76a7a0ef",
+      "t": 138,
+      "events": 5,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 17040,
+      "hash": "ad5cdea640d3ba8536206bab42b7b9de69d8b462c18c1f2f1966cff79a2b41e7",
+      "t": 139,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 17160,
+      "hash": "e8a3c91adfac296aea8f9216068717a31cb7ea8037c86284f94c1c58a4770941",
+      "t": 140,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 17280,
+      "hash": "84e00d3f8d2e5f372fb0a0327a4e10361fbc3ebc4a588a99f77b722cd5a3d49d",
+      "t": 141,
+      "events": 5,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 17400,
+      "hash": "7407345fb4f36984baf30a635d775f16f28e6f5fe2d0047eee57c2f15a527801",
+      "t": 142,
+      "events": 6,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 17520,
+      "hash": "1b2b8e4c090329f57fa67e1f3034b9d27f1b3348837d77ec57c36fa5ab2b6e88",
+      "t": 143,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 17640,
+      "hash": "592868b22e3aaf1db5e61c23a3740883743e7907d8bd49a1d7dd1068a67030d4",
+      "t": 144,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 17760,
+      "hash": "24c6e9e9f42bf8297d423073a4c30ea10915599a5c023b9ded85fcae81b74994",
+      "t": 145,
       "events": 7,
       "hull": 4,
       "ammo": null,
@@ -642,9 +1492,19 @@
       "broken": 4
     },
     {
-      "tick": 7680,
-      "hash": "211166527fd77b2f6adae6504e617901fff95d603d13ccb4e18d65429648263b",
-      "t": 61,
+      "tick": 17880,
+      "hash": "b8f07959151f69d91f01f10d72c77eca8668ef736119b9ebe022e56fa2c7b405",
+      "t": 146,
+      "events": 6,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 18000,
+      "hash": "85904b6589385bf929c12829cea6a59c59e48aa63d7ffba91ccf8c69b3def055",
+      "t": 147,
       "events": 0,
       "hull": 4,
       "ammo": null,
@@ -652,9 +1512,9 @@
       "broken": 4
     },
     {
-      "tick": 7800,
-      "hash": "23d7ba729bcc6c61a841224c14cb97f230713366b231b5b219b47142316fb095",
-      "t": 62,
+      "tick": 18120,
+      "hash": "8f127105e703d844432092aa0382b504d5a5401ddbf5265b4adc81c4a466705d",
+      "t": 148,
       "events": 1,
       "hull": 4,
       "ammo": null,
@@ -662,19 +1522,19 @@
       "broken": 4
     },
     {
-      "tick": 7920,
-      "hash": "26d0c1468324771f8c1765548c9ed82420b17c18e72fc4c821a4dd28e5a73279",
-      "t": 63,
-      "events": 5,
+      "tick": 18240,
+      "hash": "a77e2389eeb896b30d20b76f8239132f1f88c2ebb429b65492529a4336bd2b5c",
+      "t": 149,
+      "events": 7,
       "hull": 4,
       "ammo": null,
       "flares": null,
       "broken": 4
     },
     {
-      "tick": 8040,
-      "hash": "478f55d02d3e1d7eabdc5b04a873ee82a42cd0868abb0012051a83ba6554b8e0",
-      "t": 64,
+      "tick": 18360,
+      "hash": "1cb7a89f6389ba0dcdb4158f35110d7d92816928395390f5dd6477dbe899b0b5",
+      "t": 150,
       "events": 2,
       "hull": 4,
       "ammo": null,
@@ -682,19 +1542,29 @@
       "broken": 4
     },
     {
-      "tick": 8160,
-      "hash": "b8930cf89c7462d998008482f28416cd4177cec0ce9d7eebcb1ece54ebd8a61f",
-      "t": 65,
-      "events": 3,
+      "tick": 18480,
+      "hash": "4ec758e95abc70369d2377e133962f84639798507fd2c8fd51bc986db1599af2",
+      "t": 151,
+      "events": 0,
       "hull": 4,
       "ammo": null,
       "flares": null,
       "broken": 4
     },
     {
-      "tick": 8280,
-      "hash": "5c6e7d5c2f88b115d5c15669e6e0958fdb963b52b4fe8f7032902ddf327f18aa",
-      "t": 66,
+      "tick": 18600,
+      "hash": "f89713f595f9440984039bfdffc6ef4ae5d5241fa0a7888b04168c9b013da6b6",
+      "t": 152,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 18720,
+      "hash": "9f533ca1e7d1f1760485f32b28a45a828f7de5c85ba01793248ad0dfb73662c3",
+      "t": 153,
       "events": 10,
       "hull": 4,
       "ammo": null,
@@ -702,39 +1572,359 @@
       "broken": 4
     },
     {
-      "tick": 8400,
-      "hash": "9f367bc5c0d24d7dee0c503f455739c78d4a197f07f0eb2adf8b99e264316eae",
-      "t": 67,
-      "events": 11,
+      "tick": 18840,
+      "hash": "3eab94280f726aa7b57cdcb1ee2de9c8c63fa83853dfdc73e0a504f478da0a16",
+      "t": 154,
+      "events": 5,
       "hull": 4,
       "ammo": null,
       "flares": null,
-      "broken": 5
+      "broken": 4
     },
     {
-      "tick": 8520,
-      "hash": "eacb08161e4b3854478419478e6548fe1c3b1c5b5dc1812736da053e3ebd7d0a",
-      "t": 68,
-      "events": 3,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 5
-    },
-    {
-      "tick": 8640,
-      "hash": "43d8869e1cacdce3a22ab91ebff9d6c68e109a4133f3fff547c8d1479ba99288",
-      "t": 69,
+      "tick": 18960,
+      "hash": "5a400ff4f5a0dd1cb3a7e478a992051d9b75863cd045b5ad943e3eecb9217253",
+      "t": 155,
       "events": 0,
       "hull": 4,
       "ammo": null,
       "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 19080,
+      "hash": "dce9e12a9d467d49c22455b82d9f4ec1b4c5b9be45365cd0151eb2ffcfcb9035",
+      "t": 156,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 19200,
+      "hash": "cd5c2f2413ae48b4291e598388654e355b108c69e2c707db5c2f987afafb9aa1",
+      "t": 157,
+      "events": 9,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 19320,
+      "hash": "73185776624d79c2cd4c4d890a7b4931dd35ee5feb122cd6f65ca222ac23fa28",
+      "t": 158,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 19440,
+      "hash": "f935feb1cd8cd6b34ca2870e97be9510f556e6396966ea517e72690e642bdc6f",
+      "t": 159,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 19560,
+      "hash": "8fd151f91ab5dfec00f466d08099d12882a271b177dca490729edc49a642261c",
+      "t": 160,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 19680,
+      "hash": "0044a464ba86723238162d0037b1d3c91778db3d65a9bf2732f38792f13cd32d",
+      "t": 161,
+      "events": 13,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 19800,
+      "hash": "4d5d305e6672f883f4d4c62e020297d31b41cb1ff78a02c5d545016fe6d5e907",
+      "t": 162,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 19920,
+      "hash": "51515adcd63163540fdeb5e7f194f7cc57d49c07cc806bab490b4dac9fecfef4",
+      "t": 163,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 20040,
+      "hash": "9fbc84a55da07fc50395c8a8176b464c5f818e3b2199a5ff4aee8e63dc15cd82",
+      "t": 164,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 20160,
+      "hash": "37903a25c69548bcd73c99eb5cc18eba86aa385d7468262ea92dfbeafd77ef1d",
+      "t": 165,
+      "events": 11,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 20280,
+      "hash": "16d5df5f7dcd1c1fcee959a0abdcf8b0bf767ebd30acc7f5342280913188873f",
+      "t": 166,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 20400,
+      "hash": "de1077a9ae60123cde49645d1a835b97c2406912dd64b6aa5f3a76c3ef72d714",
+      "t": 167,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 20520,
+      "hash": "6ff3b96613a09cdb1d4a7a24a2204d6be18de6fc39a9bfd6a75d800041501cc8",
+      "t": 168,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 20640,
+      "hash": "4dd99c6364afeec35f938f9f79f982edbb4358e45a877b9b63736864bb405171",
+      "t": 169,
+      "events": 7,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 20760,
+      "hash": "c85193d580ac12c5d55ee8dd6f4500f8df442b847e5372ecc4decb86a2b7405a",
+      "t": 170,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 20880,
+      "hash": "9af882a92a61770ba9c0e3735058fa494803bc9642346f21b767fbcc72238c05",
+      "t": 171,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 21000,
+      "hash": "da4b33a84043ea2181a6ad95885fe6f1a997568e27ba3a872a88ca9874a7b3db",
+      "t": 172,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 21120,
+      "hash": "eaf6d45119c8d5001e9f096fb7baa59fc80010233fd4e1eba23c604826bbfdcc",
+      "t": 173,
+      "events": 5,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 21240,
+      "hash": "464b9036deebad30766acf3acda7e7c41f195a8a899a88dc518568821064f158",
+      "t": 174,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 21360,
+      "hash": "319dd4f3cb87c9318b19d0b2b7a9065d3185f789e3b7d617e41bfc5dee2521c0",
+      "t": 175,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 21480,
+      "hash": "12b563900d411f2ff779f1fa71f65ff59dee6f2d805229682ebc88cbb240668c",
+      "t": 176,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 21600,
+      "hash": "45548c66d7e52622aee99f83844602051f1acd39dfcdfc43128d1cebab11f740",
+      "t": 177,
+      "events": 9,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 21720,
+      "hash": "fb09654550bf1003846098ce05fa0d43576963af37a32aa89ea79f354be1b90d",
+      "t": 178,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 21840,
+      "hash": "12192a09804194d92874e9b05d0f8911f45e24a3025b90cacdcd67cefac5beeb",
+      "t": 179,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 21960,
+      "hash": "b37983c20836cb37ffb6010fe2cb4e2ed07a0ed2f3c1f7bf62f751886eaa4d13",
+      "t": 180,
+      "events": 3,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 22080,
+      "hash": "1df81f8c0e5508bc4916ce0b62a9802004a6548612049bb2046762370a14f425",
+      "t": 181,
+      "events": 10,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 22200,
+      "hash": "3bd3d19bacf16d58c7d57fed737c285990d1c8e9bcf84c6df469dd205766da97",
+      "t": 182,
+      "events": 1,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 22320,
+      "hash": "cedc9d69df65af3b1485eada65a60f038541d9c6125445a724625266619cbc7c",
+      "t": 183,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 22440,
+      "hash": "716843ea9653c9ec713290a0b12fd46e00dcb4d7c2801834fb74e83b78c71d3f",
+      "t": 184,
+      "events": 9,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 22560,
+      "hash": "f4cef9b130352e9d02d95737b69f623e854fab060b914eb9b02977e6eb665ce4",
+      "t": 185,
+      "events": 15,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 22680,
+      "hash": "c0fe814a07f9d5e5dcfb64b2ef3f6ce4bc0dba12eaab71bdbba1000751e7353c",
+      "t": 186,
+      "events": 3,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 22800,
+      "hash": "7fef42c587d4159224c3b2eeb8c0a1abc2d0ef50945f3db917197be3eda01100",
+      "t": 187,
+      "events": 9,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 4
+    },
+    {
+      "tick": 22920,
+      "hash": "7265a587d46b2c14580363245d47042a0b0c8d5e151ae30cd693376f982fb5e2",
+      "t": 188,
+      "events": 8,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
       "broken": 5
     },
     {
-      "tick": 8760,
-      "hash": "51b963bbdbd5065acadadb0b6027398a24bc09600e3a830ba7838edc3086524e",
-      "t": 70,
+      "tick": 23040,
+      "hash": "f203bb06f02e0182cb1f76d71e9b6cf72e0774844d1b78aae29188d4efa3727c",
+      "t": 189,
       "events": 1,
       "hull": 4,
       "ammo": null,
@@ -742,9 +1932,69 @@
       "broken": 5
     },
     {
-      "tick": 8880,
-      "hash": "1dc15c894c70a915483fe080a1538b5103100b4733c4f81c865141930ffbbfd4",
-      "t": 71,
+      "tick": 23160,
+      "hash": "853eef1fd2661a1dad0c6a6c9f7f67fe75ded7fc88b3ae63af3a2d2ec8fdabfa",
+      "t": 190,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 23280,
+      "hash": "27c01252808f1691db95330c62a45aeec21932f6d63ad6eb27afb0772a385e17",
+      "t": 191,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 23400,
+      "hash": "cf7fbfb634050545169ec59a4afad67f3200627685c49e355e52e3c992f71c60",
+      "t": 192,
+      "events": 8,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 23520,
+      "hash": "ed0ac3bab84b6b5ad1bf0c6326bc72418623e00da7d8f4934ea59e1f08ae0c05",
+      "t": 193,
+      "events": 4,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 23640,
+      "hash": "6b96e00467d1848a8c8ea5de9d929aca850e132e80bcefbb66507caf17228010",
+      "t": 194,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 23760,
+      "hash": "9531f5aedc9a0d5184509aaf7c538f83de0a3a3e0a0999e733fef41f6b9b1ad5",
+      "t": 195,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 23880,
+      "hash": "205905750518724aa683e14eccabe1c5fb8ebad336dfa5e7bf64c96ca60a34bd",
+      "t": 196,
       "events": 11,
       "hull": 4,
       "ammo": null,
@@ -752,59 +2002,19 @@
       "broken": 5
     },
     {
-      "tick": 9000,
-      "hash": "6f416cd7870408cf197465ca9d080299cc6dc1c028227bb7f416eef49f5ffd70",
-      "t": 72,
-      "events": 16,
+      "tick": 24000,
+      "hash": "28f624a899634426b4984ed63bdc0268482277e32874c62d91bf024af2c9dbf6",
+      "t": 197,
+      "events": 3,
       "hull": 4,
       "ammo": null,
       "flares": null,
       "broken": 5
     },
     {
-      "tick": 9120,
-      "hash": "eb1174497fd5d95a4f1672e79a688f7416b5812c376f37d2dbcbf7a7e07d5012",
-      "t": 73,
-      "events": 18,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 5
-    },
-    {
-      "tick": 9240,
-      "hash": "d328af48279f5c46cf5800f23d58ed23c24d92320a49b28ef6cbecfeb4058ad3",
-      "t": 74,
-      "events": 5,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 5
-    },
-    {
-      "tick": 9360,
-      "hash": "b2f476abda209322993eb65a7bd0ae60959f40c933495e7a952c2adbac061ee2",
-      "t": 75,
-      "events": 14,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 5
-    },
-    {
-      "tick": 9480,
-      "hash": "8c96ffcf4ea0af1ab1c585a45f05637a8b4361fe5023d2e5c5b7febfe050af7f",
-      "t": 76,
-      "events": 16,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 5
-    },
-    {
-      "tick": 9600,
-      "hash": "cb82e5d27af875d3e45c3f4f7debd07101d9fff79e153c36fea6e2206cfa821c",
-      "t": 77,
+      "tick": 24120,
+      "hash": "f61fa87e6c1f20e3143aa133783ca7e345a2940cb8b0b9e66594975ed2a978cb",
+      "t": 198,
       "events": 0,
       "hull": 4,
       "ammo": null,
@@ -812,9 +2022,9 @@
       "broken": 5
     },
     {
-      "tick": 9720,
-      "hash": "030f4042152a620368bac402028104c55e5e26e5e559c9da5ce48cb52d1db116",
-      "t": 78,
+      "tick": 24240,
+      "hash": "9dbd61681c1760b10ccd6439cd391022ebf1ad52c4c5b17db08f07a014bc0259",
+      "t": 199,
       "events": 2,
       "hull": 4,
       "ammo": null,
@@ -822,19 +2032,19 @@
       "broken": 5
     },
     {
-      "tick": 9840,
-      "hash": "a31c0da30ad49a161e2d2f8a1977ccdaa0b9178ae3b75f9459936883309a8d1f",
-      "t": 79,
-      "events": 14,
+      "tick": 24360,
+      "hash": "fc85d2d2560458f5a4438c0cf4d3293c4be03f3408adcd11d4a4029a75768330",
+      "t": 200,
+      "events": 12,
       "hull": 4,
       "ammo": null,
       "flares": null,
       "broken": 5
     },
     {
-      "tick": 9960,
-      "hash": "952ed00439f70c28182f36d22645185d726baff0afac6370f95a9a6c010d967d",
-      "t": 80,
+      "tick": 24480,
+      "hash": "4089398697e6fc2e7a46c9e2503ae7e666a8730b73e0d7bcd8769fe73dca621b",
+      "t": 201,
       "events": 2,
       "hull": 4,
       "ammo": null,
@@ -842,9 +2052,9 @@
       "broken": 5
     },
     {
-      "tick": 10080,
-      "hash": "1f54afb7a4b706d39761fdeee2d562879af39db3fe689c531475e2d92576697d",
-      "t": 81,
+      "tick": 24600,
+      "hash": "d1f7ab6e74f3e9f68dd294b22f9fbf21b5934764d7322ff2de0a2201239bc3e2",
+      "t": 202,
       "events": 2,
       "hull": 4,
       "ammo": null,
@@ -852,9 +2062,9 @@
       "broken": 5
     },
     {
-      "tick": 10200,
-      "hash": "03df5b698f1b7ffb9bb455c2a2b5daaf5af998fb069f0f24d1656454a73b977e",
-      "t": 82,
+      "tick": 24720,
+      "hash": "c457cf7050e92c846d024d2f2e93c27873d302abc50a4bf43a637b9efd64716c",
+      "t": 203,
       "events": 0,
       "hull": 4,
       "ammo": null,
@@ -862,30 +2072,270 @@
       "broken": 5
     },
     {
-      "tick": 10320,
-      "hash": "63682d7a6cb7547a8c8f89e6992c50a3bde67271b61c48a45be5bafb6a1d2c9a",
-      "t": 83,
-      "events": 9,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 5
-    },
-    {
-      "tick": 10440,
-      "hash": "8330c3867898a0d97ed97de849cd28e6c21841111379d4448ce1513aece40dbf",
-      "t": 84,
-      "events": 9,
-      "hull": 4,
-      "ammo": null,
-      "flares": null,
-      "broken": 5
-    },
-    {
-      "tick": 10532,
-      "hash": "938adf68a98e3d365ae66a960ffd2e9b9130fee259035d765f83c901341ce622",
-      "t": 84.77,
+      "tick": 24840,
+      "hash": "222a3ee8c5bcd5a7152c214e37199f6521190f14f9a4bc8f8424033a041d5f50",
+      "t": 204,
       "events": 10,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 24960,
+      "hash": "12fef5ed57412fb9345d9c017abfb3ad4c991feea54b3c52430614be3f0c1603",
+      "t": 205,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 25080,
+      "hash": "5f9d73b4b32eee1b2eeecaeacb2b5be27e6f0ac6f5dc66549206f85b2c273a7f",
+      "t": 206,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 25200,
+      "hash": "4b7f35c24caa6ef102bf00c6b679971dd86ea7afe74d2743f6e543ba83b4b90f",
+      "t": 207,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 25320,
+      "hash": "3d08736b6dc1306c24a5b18c76ff38c8e397065c70b56f8b3df89ad7efb08d10",
+      "t": 208,
+      "events": 14,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 25440,
+      "hash": "1e153d48faa1c086264ac7b173b06b6be41de55538187ff902c9d6e5565fd6d9",
+      "t": 209,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 25560,
+      "hash": "65636f9fd1cf2d1c2da649687bc26a50921580b03aee1872b52e8ddfe78d70ee",
+      "t": 210,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 25680,
+      "hash": "4417b634a05625ebf5e092be0d67c53c7167dd40ad77e1d4262c05a61247144e",
+      "t": 211,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 25800,
+      "hash": "d0e3b7ab1ae1d43507d9ab831b26f7d9bd0b431da76271e6cb7983f024ab69f2",
+      "t": 212,
+      "events": 12,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 25920,
+      "hash": "091c7a0599e25b5043faf365d0e097d47cb2b2cb42dfba0e7e53a20586ea8c46",
+      "t": 213,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 26040,
+      "hash": "5f2b25476753ec64e6638ac679878a7803e25fce42840c43af2c82b704512364",
+      "t": 214,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 26160,
+      "hash": "f925ebe6b1da7a890cce53d4c2a798cff8390eab54a49d532adb36ae8cc8ca71",
+      "t": 215,
+      "events": 3,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 26280,
+      "hash": "301bc7d17582484db532731b56c6e7573bc940404dfd244b3bf5482d98e2de5c",
+      "t": 216,
+      "events": 9,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 26400,
+      "hash": "4496ed82261a665329307a84e45027ecbb8da2521679c8b16401a7f7de7f7248",
+      "t": 217,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 26520,
+      "hash": "c1291817652b5af647bbca62e2be5e29c85a7999e8946a4c7a297dec3ceda434",
+      "t": 218,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 26640,
+      "hash": "e4a9e835ffc456bc259355d55c4a45ba49ec4aa0d6226090ac201b04fbb3d3cc",
+      "t": 219,
+      "events": 3,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 26760,
+      "hash": "b187ff4ff8e4ff789695936f2fed824aec08452eda6088a4810941faac53c9a7",
+      "t": 220,
+      "events": 9,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 26880,
+      "hash": "f881f6bf63a885f5a151d205af25f97e8924ca9bee7247ca2da7b0ae04ddd460",
+      "t": 221,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 27000,
+      "hash": "2177ac194d16b65a96762bb4062e187305d3aeb9a1064ae5f909e05e30ff821d",
+      "t": 222,
+      "events": 8,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 27120,
+      "hash": "83e90b2068b6cbe84ed66f5e7752ca858e8adc7f3e92d4b70bc1916cabc7454f",
+      "t": 223,
+      "events": 8,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 27240,
+      "hash": "be23aced0e1ab6b6410040d6fd3946b6b858718cb365dc5bfe828156ae2cb60e",
+      "t": 224,
+      "events": 12,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 27360,
+      "hash": "bbdf90aed0afa685198905217a0e43c9a29389fb018ce98f315ec15af88eae11",
+      "t": 225,
+      "events": 0,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 27480,
+      "hash": "6d15a76603079b88b24ac3c63c7f187d5ddba002055702dedccaa70c87b48f68",
+      "t": 226,
+      "events": 2,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 27600,
+      "hash": "c6329b12abe7a725e13c6ac71606dd85de54fb1ac50ae5920a1be01d1700ddc0",
+      "t": 227,
+      "events": 9,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 27720,
+      "hash": "bf14fcf955a6c69241d24eed280a496492daa95c9dd38a32681e083414757627",
+      "t": 228,
+      "events": 13,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 27840,
+      "hash": "fe60a38f68882cd5dd4154d0b501259fcb0132fa3c2832451a3084dc7dab5b16",
+      "t": 229,
+      "events": 10,
+      "hull": 4,
+      "ammo": null,
+      "flares": null,
+      "broken": 5
+    },
+    {
+      "tick": 27891,
+      "hash": "27d9bfc00743527edae2a7c9f7b2557f76ec6933ab85df9229f1f6cf3402c41c",
+      "t": 229.42,
+      "events": 7,
       "hull": 4,
       "ammo": null,
       "flares": null,
@@ -901,10 +2351,10 @@
     "won": true,
     "hull": 4,
     "taken": 1,
-    "time": 84.77,
-    "shots": 66,
+    "time": 229.42,
+    "shots": 80,
     "hits": 60,
-    "medal": "gold",
+    "medal": "bronze",
     "finished": true
   }
 }

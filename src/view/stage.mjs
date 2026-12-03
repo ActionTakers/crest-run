@@ -3,27 +3,28 @@
 // shows it, interpolated between the last two physics steps so the picture is smooth at any frame rate.
 // Written 2026-11-13 by the yacht project session.
 import * as THREE from 'three';
-import * as W from '../sim/waves.mjs?v=03fa7436';
-import { pointInto, wrapA } from '../sim/courses.mjs?v=03fa7436';
-import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=03fa7436';
-import { Sea } from './sea.mjs?v=03fa7436';
-import { Post } from './post.mjs?v=03fa7436';
-import { Wake, Spray } from './fx.mjs?v=03fa7436';
-import { loadYacht, BoatVisual } from './boats.mjs?v=03fa7436';
-import { Scenery } from './scenery.mjs?v=03fa7436';
-import { RescueView } from './rescue-view.mjs?v=03fa7436';
-import { People, crewClip, tick, JACK, CAST_H, SIT_HIP } from './people.mjs?v=03fa7436';
-import { BossView } from './boss-view.mjs?v=03fa7436';
-import { LeviathanView } from './leviathan-view.mjs?v=03fa7436';
-import { DeckView } from './deck-view.mjs?v=03fa7436';
-import { FLEET } from './fleet.mjs?v=03fa7436';
-import { Dash } from './dash.mjs?v=03fa7436';
-import { shakePose, DEFAULT_FEEDBACK_SETTINGS } from '../ui/feedback.mjs?v=03fa7436';
-import { makeJukung, tickJukung } from './jukung.mjs?v=03fa7436';
-import { loadMonkeykingBoat, bindMonkeykingBoat, tickMonkeykingBoat } from './jukung-model.mjs?v=03fa7436';
-import { makeRacingJukung, tickRacingJukung } from './jukung-racing.mjs?v=03fa7436';
-import { JUKUNG_SPEC } from '../sim/jukung-spec.mjs?v=03fa7436';
-import { BayView } from './bay-view.mjs?v=03fa7436';
+import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, DRAGON_XR } from '../sim/boss.mjs?v=3062f63f';
+import * as W from '../sim/waves.mjs?v=3062f63f';
+import { pointInto, wrapA } from '../sim/courses.mjs?v=3062f63f';
+import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=3062f63f';
+import { Sea } from './sea.mjs?v=3062f63f';
+import { Post } from './post.mjs?v=3062f63f';
+import { Wake, Spray } from './fx.mjs?v=3062f63f';
+import { loadYacht, BoatVisual } from './boats.mjs?v=3062f63f';
+import { Scenery } from './scenery.mjs?v=3062f63f';
+import { RescueView } from './rescue-view.mjs?v=3062f63f';
+import { People, crewClip, tick, JACK, CAST_H, SIT_HIP } from './people.mjs?v=3062f63f';
+import { BossView } from './boss-view.mjs?v=3062f63f';
+import { LeviathanView } from './leviathan-view.mjs?v=3062f63f';
+import { DeckView } from './deck-view.mjs?v=3062f63f';
+import { FLEET } from './fleet.mjs?v=3062f63f';
+import { Dash } from './dash.mjs?v=3062f63f';
+import { shakePose, DEFAULT_FEEDBACK_SETTINGS } from '../ui/feedback.mjs?v=3062f63f';
+import { makeJukung, tickJukung } from './jukung.mjs?v=3062f63f';
+import { loadMonkeykingBoat, bindMonkeykingBoat, tickMonkeykingBoat } from './jukung-model.mjs?v=3062f63f';
+import { makeRacingJukung, tickRacingJukung } from './jukung-racing.mjs?v=3062f63f';
+import { JUKUNG_SPEC } from '../sim/jukung-spec.mjs?v=3062f63f';
+import { BayView } from './bay-view.mjs?v=3062f63f';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
@@ -192,8 +193,37 @@ export class Stage {
     this.dash.mesh.position.set(this.dashHome.x, this.dashHome.y, this.dashHome.z); this.dash.mesh.rotation.set(-0.7, 0, 0); this.dash.mesh.scale.setScalar(1.5);
     this.xr = true; this.xrBase = null; return r.xr.setSession(session).then(() => { this.xrBase = r.xr.getReferenceSpace(); });
   }
+  setXrCue(text, ms = 2200) {
+    const line = String(text || '');
+    this.xrCueText = line;
+    this.xrCueUntil = (typeof performance !== 'undefined' && performance.now ? performance.now() : 0) + (Number(ms) || 0);
+    if (!this.xrCue) {
+      const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 128;
+      const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.145), mat);
+      mesh.renderOrder = 40; mesh.frustumCulled = false;
+      mesh.position.set(0, 1.22, -0.85); mesh.rotation.set(-0.35, 0, 0);
+      this.xrCue = { canvas, tex, mesh };
+    }
+    const g = this.xrCue.canvas.getContext('2d'), W = 512, H = 128;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = 'rgba(6,10,16,0.78)'; g.beginPath(); g.roundRect(8, 8, W - 16, H - 16, 20); g.fill();
+    g.strokeStyle = 'rgba(255,210,106,0.9)'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#ffd36a'; g.font = '700 44px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(line, W / 2, H / 2);
+    this.xrCue.tex.needsUpdate = true;
+    if (this.xrRig && this.xrCue.mesh.parent !== this.xrRig) this.xrRig.add(this.xrCue.mesh);
+    this.xrCue.mesh.visible = !!this.xr && !!line;
+  }
+  tickXrCue(now) {
+    if (!this.xrCue || !this.xrCue.mesh) return;
+    const t = Number.isFinite(now) ? now : 0;
+    this.xrCue.mesh.visible = !!(this.xr && this.xrCueText && t < (this.xrCueUntil || 0));
+  }
   exitXr() {
     this.xr = false; this.xrBase = null; this.xrInput.fire = false; if (this.xrRig) this.xrRig.remove(this.dash.mesh); this.dash.mesh.scale.setScalar(1); this.dash.mesh.visible = false;
+    if (this.xrCue && this.xrCue.mesh) this.xrCue.mesh.visible = false;
     this.renderer.xr.enabled = false; this.deckView.hand = null; this.applySize();
   }
   // the headset's own floor is moved to where the rig stands, so that every pose it gives (the eyes, the hands) is a place in
@@ -374,6 +404,22 @@ export class Stage {
       const b = R[i], B = this.boats[i], P = b.P;
       B.x = b.px + (b.x - b.px) * alpha; B.z = b.pz + (b.z - b.pz) * alpha; B.y = b.py + (b.y - b.py) * alpha;
       B.h = b.ph + wrapA(b.h - b.ph) * alpha; B.pitch = b.ppitch + (b.pitch - b.ppitch) * alpha; B.roll = b.proll + (b.roll - b.proll) * alpha; B.u = b.u;
+      B.rideY = B.y; B.camHeave = 0; B.camPitch = 0; B.camRoll = 0;
+      if (this.boss) {
+        const scale = swellComfortScale({ xr: !!this.xr, comfort: this.swellComfort });
+        const wave = (x, z) => crestAt(x, z, this.boss.pose, race.lapT) * scale;
+        const sY = wave(B.x, B.z);
+        B.y += sY;
+        const sx = (wave(B.x + 1, B.z) - wave(B.x - 1, B.z)) * 0.5, sz = (wave(B.x, B.z + 1) - wave(B.x, B.z - 1)) * 0.5;
+        B.roll += Math.atan(sx * Math.cos(B.h) + sz * Math.sin(B.h));
+        B.pitch += Math.atan(sz * Math.cos(B.h) - sx * Math.sin(B.h));
+        if (this.xr) {
+          this._vrHeave = dampVrHeave(this._vrHeave || 0, sY, dt);
+          const cam = vrCameraFromSwell(this._vrHeave);
+          B.camHeave = cam.heave; B.camPitch = 0; B.camRoll = 0;
+        }
+        B.xrStand = DRAGON_XR;
+      } else { this._vrHeave = 0; B.xrStand = null; }
       // far from the camera the shader flattens the sea: lower the boat by the part of the wave that is no longer drawn
       const f = sea.fadeAt(B.x, B.z), yv = B.y - (1 - f) * (Number.isNaN(b.hull) ? 0 : b.hull);
       B.vis.setPose(B.x, yv, B.z, B.h, B.pitch * (0.3 + 0.7 * f), B.roll * (0.3 + 0.7 * f), P.draft);
@@ -433,7 +479,12 @@ export class Stage {
     this.spray.update(dt, this.camera, this.bufferH || 600);
     this.scenery.update(race, tSim, this.camera, me, dt);
     if (this.rescue) this.rescueView.update(dt, tSim, this.camera, M);
-    if (this.boss) this.bossView.update(dt, tSim, this.camera, M);
+    if (this.boss) {
+      this.bossView.xr = !!this.xr;
+      this.bossView.swellComfort = this.swellComfort || 'on';
+      this.bossView.clampAt = (this.xr && this.xrRig) ? this.xrRig.position : this.camera.position;
+      this.bossView.update(dt, tSim, this.camera, M);
+    }
     if (this.levi) this.leviView.update(dt, tSim, this.camera, M);
     if (this.deck) { this.deckView.motion = this.cam.motion; this.deckView.update(dt, tSim, this.camera, M); }
     if (this.voyage) { this.bayView.update(dt, tSim, this.camera, M); const K = this.voyage.look; this.lookAt = K ? wrapA(Math.atan2(-(K.x - M.x), K.z - M.z) - M.h) : null; }   // the lookout points at what the voyage names

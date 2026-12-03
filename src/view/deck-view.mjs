@@ -9,12 +9,13 @@
 // eyes sit above the mast, the stagger bar clears the rotor, chips rise off the hull); the great moment is the leap (T25). NOT_ASSESSED on a phone or in a headset.
 // Written 2026-11-17 by the yacht project session.
 import * as THREE from 'three';
-import * as W from '../sim/waves.mjs?v=03fa7436';
-import { HAWK, DECK, aimDir, laneCentre } from '../sim/deck.mjs?v=03fa7436';
-import { deckRange, damageChip, laneLook, passCountdown, threatEdge, impactRing, HULL_NEUTRAL, HULL_NEUTRAL_DARK, DECK_EYE, STAGGER_LIFT, chipWorldScale } from '../ui/deck-hud.mjs?v=03fa7436';
-import { scaleFlash } from '../ui/feedback.mjs?v=03fa7436';
+import * as W from '../sim/waves.mjs?v=3062f63f';
+import { HAWK, DECK, aimDir, laneCentre } from '../sim/deck.mjs?v=3062f63f';
+import { dragonXrRigPose, dampedRideY } from '../sim/boss.mjs?v=3062f63f';
+import { deckRange, damageChip, laneLook, passCountdown, threatEdge, impactRing, HULL_NEUTRAL, HULL_NEUTRAL_DARK, DECK_EYE, STAGGER_LIFT, chipWorldScale } from '../ui/deck-hud.mjs?v=3062f63f';
+import { scaleFlash } from '../ui/feedback.mjs?v=3062f63f';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Parts, at, bar } from './jukung.mjs?v=03fa7436';
+import { Parts, at, bar } from './jukung.mjs?v=3062f63f';
 
 const C = { hull: HULL_NEUTRAL, hullD: HULL_NEUTRAL_DARK, glass: 0x9fd6ea, metal: 0x2a2e33, steel: 0x646c74, red: 0xb3262b, grey: 0x60717e, greyD: 0x43515d, belly: 0xe8edf0, gum: 0x7a2630, tooth: 0xf5f2e8, black: 0x0c0e10 };
 // the three models: the file of each, and how long it is made along its own z (the nose, the muzzle), metres
@@ -290,7 +291,19 @@ export class DeckView {
   // third of the waves' rise and fall (a standing player's eyes come out near the gunner's 3 m).
   // A lane change is already in B (the stage moved the deck). Roll stays 0: the reference space is not tipped.
   placeRig(rig, B, dt) {
-    const fx = -Math.sin(B.h), fz = Math.cos(B.h); rig.position.set(B.x + fx * HAWK.gun.ahead + Math.cos(B.h) * DECK_EYE.side, 0.35 * B.y + HAWK.gun.up - 1.6 + DECK_EYE.up * 0.45, B.z + fz * HAWK.gun.ahead + Math.sin(B.h) * DECK_EYE.side); rig.rotation.set(0, Math.PI - B.h, 0); rig.updateMatrixWorld(true);
+    const rideY = B.rideY !== undefined ? B.rideY : B.y, camHeave = B.camHeave || 0;
+    // Pitch and roll stay 0: the headset's horizon is not tipped by the boat or the swell.
+    if (B.xrStand) {
+      const p = dragonXrRigPose(B, B.xrStand);
+      rig.position.set(p.x, p.y, p.z);
+      rig.rotation.set(0, p.yaw, 0);
+    } else {
+      const fx = -Math.sin(B.h), fz = Math.cos(B.h);
+      // Wave rise uses the unsweelled ride height; only the damped, capped camHeave is added.
+      rig.position.set(B.x + fx * HAWK.gun.ahead + Math.cos(B.h) * DECK_EYE.side, dampedRideY(rideY) + HAWK.gun.up - 1.6 + DECK_EYE.up * 0.45 + camHeave, B.z + fz * HAWK.gun.ahead + Math.sin(B.h) * DECK_EYE.side);
+      rig.rotation.set(0, Math.PI - B.h, 0);
+    }
+    rig.updateMatrixWorld(true);
   }
   // one frame. dt: seconds of picture time; t: simulation time (the sea's); boat: the stage's pose of the player's boat
   update(dt, t, camera, boat) {
