@@ -106,7 +106,8 @@ const G = window.__game = { version: VERSION, build: BUILD, game: BAY_GAME ? 'ba
 const settings = () => G.save.settings;
 {
   const swellQ = parseSwellQuery(Q.get('swell'));
-  if (swellQ) settings().swell = swellQ;   // this load only; not saved until the player toggles or uses Settings
+  G.swellSaved = settings().swell; G.swellQuery = false;
+  if (swellQ) { settings().swell = swellQ; G.swellQuery = true; }   // this load only: saveNow writes the saved value back until the player picks Comfort/Full (Settings or B/Y)
 }
 G.feedback = feedback;
 const rememberedMode = ['trial', 'rescue', 'deck'].includes(G.save.last.mode) ? G.save.last.mode : 'race';
@@ -148,7 +149,7 @@ function show(name) {
 }
 let toastT = null;
 function toast(text, ms = 2600) { const t = E.toast; t.textContent = text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
-function saveNow() { const ok = PF.saveJSON(SAVE_KEY, G.save); if (!ok && G.storage) toast(BAY_GAME ? 'This browser cannot keep your journal after the page closes.' : 'This browser does not let the game save: best times last until the page closes.', 5000); G.storage = ok; }
+function saveNow() { const live = settings().swell; if (G.swellQuery) settings().swell = G.swellSaved; const ok = PF.saveJSON(SAVE_KEY, G.save); settings().swell = live; if (!ok && G.storage) toast(BAY_GAME ? 'This browser cannot keep your journal after the page closes.' : 'This browser does not let the game save: best times last until the page closes.', 5000); G.storage = ok; }
 function tap(id, fn) { $(id).addEventListener('click', (e) => { e.preventDefault(); sound.resume(); sound.sfx('click'); fn(e); }); }
 // restart a one-shot CSS animation on an element (a gate tick, a bump flash, a place change)
 function pulse(el, cls) { if (el === E.edge) el.classList.remove('dir'); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
@@ -647,7 +648,7 @@ function pollDragonStick() {
   XR.steer = x === null ? null : (Math.abs(x) < 0.12 ? 0 : (x < -1 ? -1 : x > 1 ? 1 : x));
 }
 function toggleXrSwell() {
-  const s = settings();
+  const s = settings(); G.swellQuery = false;
   s.swell = toggleSwell(s.swell);
   applySettings();
   syncBossSwell();
@@ -1542,7 +1543,7 @@ function paintSettings() {
 }
 function settingsClick(e) {
   const b = e.target.closest('button'), box = b && b.closest('[data-set]'); if (!box) return; sound.resume(); sound.sfx('click');
-  const k = box.dataset.set, v = b.dataset.v; settings()[k] = v === 'true' ? true : v === 'false' ? false : v;
+  const k = box.dataset.set, v = b.dataset.v; settings()[k] = v === 'true' ? true : v === 'false' ? false : v; if (k === 'swell') G.swellQuery = false;
   if (k === 'steering') { if (v === 'touch') controls.setMode('touch'); else if (controls.tiltAvailable() && controls.tilt.cal) controls.setMode('tilt'); else if (v === 'tilt') toast(controls.tiltAvailable() ? 'Press "Set straight ahead again".' : 'No motion data on this device: touch steering stays on.'); }
   applySettings(); saveNow(); paintSettings(); paintControlsHint();
 }

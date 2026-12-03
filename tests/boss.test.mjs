@@ -351,3 +351,12 @@ test('the Worldbearer WebXR path toggles swell on B/Y and honours a ?swell query
   assert.match(stageSrc, /setXrCue\(text, ms = 2200\)/);
   assert.match(stageSrc, /tickXrCue\(now\)/);
 });
+
+test('a ?swell query is for this load only: saveNow writes the saved value back until Settings or B/Y picks one', async () => {
+  const { readFileSync } = await import('node:fs');
+  const main = readFileSync(new URL('../src/main.mjs', import.meta.url), 'utf8');
+  assert.match(main, /G\.swellSaved = settings\(\)\.swell; G\.swellQuery = false;/);
+  assert.match(main, /if \(G\.swellQuery\) settings\(\)\.swell = G\.swellSaved;/);
+  assert.match(main, /if \(k === 'swell'\) G\.swellQuery = false;/);
+  assert.match(main, /const s = settings\(\); G\.swellQuery = false;/);
+});
