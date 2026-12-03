@@ -16,8 +16,8 @@
 // Pure (no DOM, no three.js), fixed step, seeded; it runs on a Race in free mode like sim/leviathan.mjs. Every number is
 // tuned with the stand-in gunner below, never by a person. Tests: tests/deck.test.mjs.
 // Written 2026-11-17 by the yacht project session.
-import { DT, Race } from './race-sim.mjs?v=70d5d3a0';
-import { buildCourse, wrapA } from './courses.mjs?v=70d5d3a0';
+import { DT, Race } from './race-sim.mjs?v=3062f63f';
+import { buildCourse, wrapA } from './courses.mjs?v=3062f63f';
 
 const DEG = Math.PI / 180;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
