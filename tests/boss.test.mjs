@@ -5,7 +5,7 @@
 // There is no ammo or flare stock. Hull is the rationed resource. The cannon draws from a fixed shell pool.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Boss, dragonCourse, bossSettings, BOSS, autoBoss, swimPose, CRYSTALS, SWELL, crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, VR_SWELL_SCALE, VR_SWELL_HEAVE_MAX, PLAYER_CLEARANCE, minBossGap, bossClearanceShift, DRAGON_XR, dragonXrRigPose, dampedRideY, XR_RIDE_Y_SCALE, XR_HEAD_Y_AMP_MAX, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown } from '../src/sim/boss.mjs';
+import { Boss, dragonCourse, bossSettings, BOSS, autoBoss, swimPose, CRYSTALS, SWELL, crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, VR_SWELL_SCALE, VR_SWELL_HEAVE_MAX, PLAYER_CLEARANCE, minBossGap, bossClearanceShift, DRAGON_XR, dragonXrRigPose, dampedRideY, XR_RIDE_Y_SCALE, XR_HEAD_Y_AMP_MAX, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown, bossMedal, BOSS_MEDAL_TIMES } from '../src/sim/boss.mjs';
 import { Race, DT } from '../src/sim/race-sim.mjs';
 import { trace, traceBody, assertSameTrace, matchFixture, tickBound, secondsTicks, BUCKET_TICKS } from './sim-trace.mjs';
 
@@ -359,4 +359,42 @@ test('a ?swell query is for this load only: saveNow writes the saved value back 
   assert.match(main, /if \(G\.swellQuery\) settings\(\)\.swell = G\.swellSaved;/);
   assert.match(main, /if \(k === 'swell'\) G\.swellQuery = false;/);
   assert.match(main, /const s = settings\(\); G\.swellQuery = false;/);
+});
+
+// ---- medal times (PROVISIONAL, from the stand-in pilot; see the comment above BOSS_MEDAL_TIMES) ----
+// The same pilot (autoBoss, maxS 300, seeds 1..10) earned this many medals on the live 0.18.0 (origin/main 32bde759, build 03fa7436):
+const LIVE_0180 = { easy: { gold: 7, silver: 3 }, normal: { gold: 3, silver: 5 }, hard: { gold: 1, silver: 4 } };
+const up01 = (x) => Math.ceil(x * 10 - 1e-9) / 10;
+
+test('bossMedal: a loss has no medal; gold needs at most one hit and the gold time; silver needs two parts left and the silver time', () => {
+  for (const d of ['easy', 'normal', 'hard']) {
+    const m = BOSS_MEDAL_TIMES[d];
+    assert.ok(m.gold < m.silver, `${d}: gold time is faster than silver time`);
+    assert.equal(bossMedal(false, 5, 10, d), null);
+    assert.equal(bossMedal(true, BOSS.hull, m.gold, d), 'gold');
+    assert.equal(bossMedal(true, BOSS.hull - 1, m.gold, d), 'gold');
+    assert.equal(bossMedal(true, BOSS.hull - 2, m.gold, d), 'silver', 'two hits is not gold');
+    assert.equal(bossMedal(true, BOSS.hull, m.gold + 0.01, d), 'silver', 'a hair over the gold time is silver');
+    assert.equal(bossMedal(true, 2, m.silver, d), 'silver');
+    assert.equal(bossMedal(true, 1, m.silver, d), 'bronze', 'one part left is bronze');
+    assert.equal(bossMedal(true, BOSS.hull, m.silver + 0.01, d), 'bronze', 'a hair over the silver time is bronze');
+  }
+  assert.equal(bossMedal(true, BOSS.hull, BOSS_MEDAL_TIMES.normal.gold, 'nope'), 'gold', 'an unknown difficulty reads as normal');
+  assert.equal(bossMedal(true, BOSS.hull, BOSS_MEDAL_TIMES.normal.gold), 'gold', 'the difficulty argument defaults to normal');
+});
+
+test('the provisional medal times are re-derived from the pilot (seeds 1..10) and give the live 0.18.0 medal shares', () => {
+  for (const d of ['easy', 'normal', 'hard']) {
+    const wins = [];
+    for (let seed = 1; seed <= 10; seed++) { const B = autoBoss({ difficulty: d, seed, maxS: 300 }); if (B.won) wins.push({ hull: B.hull, t: B.endT }); }
+    const g = LIVE_0180[d].gold, s = LIVE_0180[d].silver;
+    const goldPool = wins.filter((w) => w.hull >= BOSS.hull - 1).map((w) => w.t).sort((a, b) => a - b);
+    const silverPool = wins.filter((w) => w.hull >= 2).map((w) => w.t).sort((a, b) => a - b);
+    assert.equal(BOSS_MEDAL_TIMES[d].gold, up01(goldPool[g - 1]), `${d} gold time = ${g}-th fastest win with hull >= 4`);
+    assert.equal(BOSS_MEDAL_TIMES[d].silver, up01(silverPool[g + s - 1]), `${d} silver time = ${g + s}-th fastest win with hull >= 2`);
+    const medals = wins.map((w) => bossMedal(true, w.hull, w.t, d));
+    assert.equal(medals.filter((m) => m === 'gold').length, g, `${d} gold share`);
+    assert.equal(medals.filter((m) => m === 'silver').length, s, `${d} silver share`);
+    assert.equal(medals.filter((m) => m === 'bronze').length, wins.length - g - s, `${d} bronze is the rest of the wins`);
+  }
 });

@@ -173,8 +173,26 @@ export function dragonCourse() {
 export function bossSettings(course, { tune = 'cruise' } = {}) {
   return { laps: 1, sea: { ...DRAGON.sea }, boats: [{ name: 'You', tune, ai: null }], player: 0, band: 0, grid: 'back', free: true };
 }
-// gold: won with at most one hit taken and inside 120 s; silver: won with at least two parts of the hull left; bronze: won
-export function bossMedal(won, hull, time) { return !won ? null : hull >= BOSS.hull - 1 && time <= 120 ? 'gold' : hull >= 2 ? 'silver' : 'bronze'; }
+// Medals. gold: won with at most one hit taken (hull of 4 or more) and inside the gold time; silver: won with at least two parts
+// of the hull left and inside the silver time; bronze: any other win. The times are PROVISIONAL, one pair per difficulty, and
+// come from the stand-in pilot, not from people. The swimming Worldbearer made the fight about 2.4x longer than 0.18.0 (pilot
+// median win 223-237 s against 89-107 s), so the old gold time of 120 s could not be reached by anyone (0 of 30 pilot runs).
+// Rule used: take the seeds 1..10 stand-in wins at each difficulty and find the times at which the share of gold and of silver
+// equals what the same pilot earned on the live 0.18.0 (gold 7/3/1 and silver 3/5/4 of 10 at easy/normal/hard):
+//   gold time   = the k-th fastest win with a hull of 4 or more (k = 7, 3, 1), rounded up to 0.1 s;
+//   silver time = the (k+s)-th fastest win with a hull of 2 or more (k+s = 10, 8, 5), rounded up to 0.1 s.
+// Everything else is unchanged: hull rules, the fight itself and its scales. Replace these with times from people (Vera's or
+// the owner's play) when there are some; tests/boss.test.mjs re-derives them from the pilot and fails if they drift.
+export const BOSS_MEDAL_TIMES = Object.freeze({
+  easy: Object.freeze({ gold: 224.2, silver: 231.2 }),
+  normal: Object.freeze({ gold: 222.5, silver: 225.7 }),
+  hard: Object.freeze({ gold: 221.9, silver: 236.6 }),
+});
+export function bossMedal(won, hull, time, difficulty = 'normal') {
+  if (!won) return null;
+  const m = BOSS_MEDAL_TIMES[difficulty] || BOSS_MEDAL_TIMES.normal;
+  return hull >= BOSS.hull - 1 && time <= m.gold ? 'gold' : hull >= 2 && time <= m.silver ? 'silver' : 'bronze';
+}
 
 export class Boss {
   constructor(race, { difficulty = 'normal', seed = 9 } = {}) {
@@ -339,7 +357,7 @@ export class Boss {
   summary() {
     const rd = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
     return { level: DRAGON.key, difficulty: this.difficulty, total: this.total, saved: this.broken, lost: this.total - this.broken, won: this.won, hull: Math.max(0, this.hull), taken: this.taken,
-      time: this.endT === null ? null : rd(this.endT, 2), shots: this.shots, hits: this.hits, medal: this.over ? bossMedal(this.won, this.hull, this.endT) : null, finished: this.over };
+      time: this.endT === null ? null : rd(this.endT, 2), shots: this.shots, hits: this.hits, medal: this.over ? bossMedal(this.won, this.hull, this.endT, this.difficulty) : null, finished: this.over };
   }
 }
 
