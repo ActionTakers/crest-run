@@ -720,16 +720,39 @@ function deckPointer(kind, e) {
 const XR = { ok: false, on: false, session: null, pulls: 0, overAt: 0, swellHeld: false }; G.xr = XR;
 // (asked once, when this level first starts: asked at every page start it cost the first seconds their smoothness on the PC of the tests)
 function askXr() { if (XR.asked || !navigator.xr || !navigator.xr.isSessionSupported) return; XR.asked = true; navigator.xr.isSessionSupported('immersive-vr').then((ok) => { XR.ok = !!ok; $('h-vr').classList.toggle('hidden', !XR.ok); }).catch(() => {}); }
+// XR diagnostics (STD-001 7): session request -> session -> layer and reference space -> level -> first frame -> first drawn frame.
+// Always kept in G.xrDiag and the console ([xr] lines, for an adb logcat or remote devtools); drawn in the headset only with ?xrdiag=1.
+function xrMark(step, extra) {
+  const D = G.xrDiag || (G.xrDiag = { steps: [], error: null }); D.steps.push({ step, ms: Math.round(performance.now() - (D.t0 || 0)) });
+  try { console.info('[xr] ' + step + (extra ? ' ' + extra : '') + ' +' + D.steps[D.steps.length - 1].ms + 'ms'); } catch (e) { /* no console */ }
+  if (Q.get('xrdiag') === '1' && stage && stage.xrRig && typeof stage.setXrCue === 'function') stage.setXrCue('XR: ' + step, 6000);
+}
+// Never leave an immersive session open without frames: in the headset that is a black screen, and the toast (a page element) cannot
+// be seen there. End the session, hand the page back to the flat loop and say why on the page.
+function abortXr(why, session) {
+  const s = session || XR.session; if (G.xrDiag) G.xrDiag.error = why;
+  try { console.error('[xr] abort: ' + why); } catch (e) { /* no console */ }
+  clearTimeout(XR.watch); XR.watch = 0;
+  if (XR.on) { XR.on = false; XR.session = null; stage.renderer.setAnimationLoop(null); stage.exitXr(); last = null; G.dirty = true; requestAnimationFrame(frame); }
+  try { if (s && !s.ended) { const p = s.end(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* already ended */ }
+  toast('The headset did not start: ' + String(why).slice(0, 80), 6000);
+}
 async function enterXr() {
   if (XR.on || !XR.ok || !xrLevelOn()) return;
+  if (XR.entering) return;       // a second tap while the first request is still on its way
+  XR.entering = true; XR.firstFrame = false; XR.drawn = 0; G.xrDiag = { t0: performance.now(), steps: [], error: null }; xrMark('request');
+  let session = null;
   try {
-    const session = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'] });
+    session = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'] }); xrMark('session');
     XR.session = session; XR.on = true; session.addEventListener('end', leaveXr);
-    last = null; stage.renderer.setAnimationLoop(frame); await stage.enterXr(session);   // the loop is handed over BEFORE the session starts: the renderer then stops its page loop by itself (handed over after, two loops ran at once: the smoke test's part l found it)
-    G.paused = false; restartCurrent();                        // the fight begins again in the headset (Iron Hawk or The Worldbearer)
-  } catch (e) { const was = XR.on; XR.on = false; XR.session = null; if (was) { stage.renderer.setAnimationLoop(null); stage.exitXr(); last = null; requestAnimationFrame(frame); } toast('The headset did not start: ' + String((e && e.message) || e).slice(0, 80), 6000); }
+    // no picture drawn in the headset within 8 s means it shows black: end the session and say so
+    clearTimeout(XR.watch); XR.watch = setTimeout(() => { if (XR.on && XR.session === session && !XR.drawn) abortXr(XR.firstFrame ? 'no picture was drawn' : 'no frame from the headset', session); }, 8000);
+    last = null; stage.renderer.setAnimationLoop(frame); await stage.enterXr(session); xrMark('layer and space');   // the loop is handed over BEFORE the session starts: the renderer then stops its page loop by itself (handed over after, two loops ran at once: the smoke test's part l found it)
+    G.paused = false; xrMark('level restart'); Promise.resolve(restartCurrent()).catch((e) => { if (XR.session === session) abortXr('level: ' + String((e && e.message) || e), session); });   // the fight begins again in the headset (Iron Hawk or The Worldbearer)
+  } catch (e) { abortXr(String((e && e.message) || e), session); }
+  finally { XR.entering = false; }
 }
-function leaveXr() { if (!XR.on) return; XR.on = false; XR.session = null; stage.renderer.setAnimationLoop(null); stage.exitXr(); last = null; G.dirty = true; requestAnimationFrame(frame); }
+function leaveXr() { clearTimeout(XR.watch); XR.watch = 0; if (!XR.on) return; XR.on = false; XR.session = null; stage.renderer.setAnimationLoop(null); stage.exitXr(); last = null; G.dirty = true; requestAnimationFrame(frame); }
 // after a fight in the headset no results screen can be seen there: a new pull of the trigger, two and a half seconds on, starts it again
 function xrAgain() { const F = G.rescue; if (!F || (F.kind !== 'deck' && F.kind !== 'boss') || !F.over || stage.xrInput.pulls === XR.pulls || performance.now() - XR.overAt < 2500 || G.rescueStarting) return; XR.pulls = stage.xrInput.pulls; restartCurrent(); }
 // one step of the fight's input: the computer's gunner (tests and film), or the player's hand
@@ -1654,8 +1677,9 @@ function pollPad() {
   }
   padWas = down;
 }
-function frame(ts) {
+function frame(ts, xrFrame) {   // in the headset the renderer passes the XRFrame as the second argument; the page's own loop does not
   if (!G.film && !XR.on) requestAnimationFrame(frame);          // in the headset the renderer calls this, on the headset's clock
+  if (XR.on && !XR.firstFrame && xrFrame) { XR.firstFrame = true; xrMark('first frame'); }   // a page frame (no XRFrame) before the session is up does not count
   if (XR.on) { xrAgain(); pollDeckStick(); pollDragonStick(); pollXrSwellToggle(); if (typeof stage.tickXrCue === 'function') stage.tickXrCue(performance.now()); }
   pollPad();
   // The shore is the page until Play. The film in the hero is the motion; the sea waits.
@@ -1673,16 +1697,27 @@ function frame(ts) {
   if (G.resumeLeft > 0) stepResume(dt);
   if (G.testBusyMs > 0) { const e = performance.now() + G.testBusyMs; while (performance.now() < e) { /* test hook: a planted slow frame */ } }
   if (G.race) {
-    simulate(dt);
-    feedback.tick(performance.now());
-    paintComfort();
-    // a paused race is a still picture: nothing moves, and it is drawn only now and then (T-12)
-    const still = G.paused;
-    stage.update(G.acc / DT, still ? 0 : dt * (G.mode === 'race' ? G.timeScale : 1), G.race.t - (1 - G.acc / DT) * DT);
-    if (G.rescue && G.rescue.kind === 'deck') paintDeckReadout();
     // behind a menu or a result that nobody has touched for a while the sea is drawn every second frame: half the work (finding 4)
+    const still = G.paused;
+    try {
+      simulate(dt);
+      feedback.tick(performance.now());
+      paintComfort();
+      // a paused race is a still picture: nothing moves, and it is drawn only now and then (T-12)
+      stage.update(G.acc / DT, still ? 0 : dt * (G.mode === 'race' ? G.timeScale : 1), G.race.t - (1 - G.acc / DT) * DT);
+      if (G.rescue && G.rescue.kind === 'deck') paintDeckReadout();
+    } catch (e) {
+      // in the headset a logic error must not end in a black picture: note it once, draw the scene as it stands
+      if (!XR.on) throw e;
+      const msg = String((e && e.message) || e).slice(0, 120);
+      if (G.xrDiag && G.xrDiag.frameError !== msg) { G.xrDiag.frameError = msg; G.xrDiag.frameErrors = 0; G.errors.push('xr frame: ' + msg); try { console.error('[xr] frame error: ' + msg); } catch (e2) { /* no console */ } }
+      if (G.xrDiag) G.xrDiag.frameErrors = (G.xrDiag.frameErrors || 0) + 1;
+    }
     const every = still ? 6 : G.mode !== 'race' && !G.film && performance.now() - G.inputAt > IDLE_MS ? 2 : 1;
-    if (XR.on || G.dirty || G.frames % every === 0) { stage.render(); G.dirty = false; G.draws++; }    // a headset needs every frame
+    if (XR.on || G.dirty || G.frames % every === 0) {    // a headset needs every frame
+      stage.render(); G.dirty = false; G.draws++;
+      if (XR.on && !XR.drawn && xrFrame) { XR.drawn = G.draws; xrMark('first drawn frame', 'calls ' + stage.stats.calls + ' tris ' + stage.stats.triangles); }
+    }
   }
   // test hook: play a display with this frame time (ms), whatever the frame itself cost: wait out the rest of the interval
   // (measured on the page's own clock from the end of the last frame: the time stamp a frame is given can be milliseconds old)
