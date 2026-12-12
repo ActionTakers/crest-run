@@ -1,6 +1,6 @@
 // deck-hud.mjs: the Coastal Run: Iron Hawk display. The race HUD's place, gap, lap, speed and boost
 // are not reused here. The goal line stays until the fight state that asked for it has changed.
-import { COASTAL_NAME, DECK, HAWK, aimAt, helmLane, laneName } from '../sim/deck.mjs?v=9816e703';
+import { COASTAL_NAME, DECK, HAWK, aimAt, helmLane, laneName } from '../sim/deck.mjs?v=9036b10f';
 
 const FILLED = '\u25CF', EMPTY = '\u25CB', ARMOUR_ON = '\u25AE', ARMOUR_OFF = '\u25AF';
 const ARMOUR_CELLS = 4;
@@ -42,7 +42,7 @@ export function deckLaneReadout(F) {
   const safe = live && lane !== pass;
   const hot = live && lane === pass;
   const names = [-1, 0, 1].map((i) => (i === lane ? `[${laneName(i)}]` : laneName(i))).join('  ');
-  const text = live ? `${names}  ·  STRAFE ${laneName(pass)}` : names;
+  const text = live ? `${names}  \u00B7  STRAFE ${laneName(pass)}` : names;
   return { lane, pass, live, safe, hot, text };
 }
 

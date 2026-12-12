@@ -47,32 +47,40 @@
 // on the beach with nine lesson leaves a voyage; a Voyage tab in the menu; a film camera that travels with the boat.
 // 0.7.0 (the same day): each boat handles its own way (sim/boat-stats.mjs), a display inside the cockpit for the view from the
 // helm (view/dash.mjs), a fifth boat (the red catamaran without its lettering), and a ghost that remembers its boat.
-import { Stage, CAMS } from './view/stage.mjs?v=9816e703';
-import { LIVERIES, LIVERY_KEYS } from './view/boats.mjs?v=9816e703';
-import { OWNER, KING, JACK, crewFor } from './view/people.mjs?v=9816e703';
-import { WORLDS } from './view/sky.mjs?v=9816e703';
-import { getCourse, COURSE_DEFS, COURSE_KEYS, pointInto, wrapA, wrapS } from './sim/courses.mjs?v=9816e703';
-import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encodeInputs, decodeInputs } from './sim/race-sim.mjs?v=9816e703';
-import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=9816e703';
-import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown } from './sim/boss.mjs?v=9816e703';
-import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=9816e703';
-import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep, thumbstickX } from './sim/deck.mjs?v=9816e703';
-import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=9816e703';
-import { makeVoyage, bayCourse, voyageSettings, voyageChoices, VOYAGES, VOYAGES_READY as VOYAGE_KEYS } from './sim/voyages.mjs?v=9816e703';
+import { Stage, CAMS } from './view/stage.mjs?v=9036b10f';
+import { LIVERIES, LIVERY_KEYS } from './view/boats.mjs?v=9036b10f';
+import { OWNER, KING, JACK, crewFor } from './view/people.mjs?v=9036b10f';
+import { WORLDS } from './view/sky.mjs?v=9036b10f';
+import { getCourse, COURSE_DEFS, COURSE_KEYS, pointInto, wrapA, wrapS } from './sim/courses.mjs?v=9036b10f';
+import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encodeInputs, decodeInputs } from './sim/race-sim.mjs?v=9036b10f';
+import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=9036b10f';
+import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown } from './sim/boss.mjs?v=9036b10f';
+import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=9036b10f';
+import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep, thumbstickX } from './sim/deck.mjs?v=9036b10f';
+import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=9036b10f';
+import { makeVoyage, bayCourse, voyageSettings, voyageChoices, VOYAGES, VOYAGES_READY as VOYAGE_KEYS } from './sim/voyages.mjs?v=9036b10f';
 const VOYAGES_READY_ALL = VOYAGE_KEYS;
-import { FLEET, FLEET_KEYS, rivalBoats } from './view/fleet.mjs?v=9816e703';
-import { BOAT_STATS, boatTweak } from './sim/boat-stats.mjs?v=9816e703';
-import { Governor, RefreshWatch, measureRefresh } from './sim/governor.mjs?v=9816e703';
-import * as PR from './sim/progress.mjs?v=9816e703';
-import { Controls } from './ui/controls.mjs?v=9816e703';
-import { Sound } from './ui/sound.mjs?v=9816e703';
-import * as PF from './ui/platform.mjs?v=9816e703';
-import { createFeedback, showEdge } from './ui/feedback.mjs?v=9816e703';
-import { deckHapticName, deckEdge, deckDirection } from './ui/crest-feedback.mjs?v=9816e703';
-import { BAY_SAVE_KEY, BAY_JOURNEYS, makeBaySave, bayProgress } from './ui/bay-flow.mjs?v=9816e703';
-import { makeSailingLesson, advanceSailingLesson } from './sim/sailing-lesson.mjs?v=9816e703';
+import { FLEET, FLEET_KEYS, rivalBoats } from './view/fleet.mjs?v=9036b10f';
+import { BOAT_STATS, boatTweak } from './sim/boat-stats.mjs?v=9036b10f';
+import { Governor, RefreshWatch, measureRefresh } from './sim/governor.mjs?v=9036b10f';
+import * as PR from './sim/progress.mjs?v=9036b10f';
+import { Controls } from './ui/controls.mjs?v=9036b10f';
+import { Sound } from './ui/sound.mjs?v=9036b10f';
+import * as PF from './ui/platform.mjs?v=9036b10f';
+import { createFeedback, showEdge } from './ui/feedback.mjs?v=9036b10f';
+import { deckHapticName, deckEdge, deckDirection } from './ui/crest-feedback.mjs?v=9036b10f';
+// 0.18.1 (2026-12-11, the yacht project session, on the owner's word of that day): seven repairs of what the smoke test found on
+// 0.18.0. The course screen's foot is three rows, so the course cards keep their height and RACE stays on the screen of a small
+// phone; beside the yacht's colours the button that steps through the boats of the fleet is back; the settings stand on two
+// pages that each fit without scrolling; the result panel and the clock keep their own line height (css/game.css); the model
+// jukung carries the round monkey as its lookout on a voyage (view/stage.mjs, view/jukung.mjs).
+import { BAY_SAVE_KEY, BAY_JOURNEYS, makeBaySave, bayProgress } from './ui/bay-flow.mjs?v=9036b10f';
+import { makeSailingLesson, advanceSailingLesson } from './sim/sailing-lesson.mjs?v=9036b10f';
 
-export const VERSION = 'crest-run 0.19.0', BUILD = '2026-12-07 #9816e703';
+// 0.19.1 (2026-12-12, the yacht project session, on the owner's word of that day): build 0.19.0 of the public line (the first boss
+// as a swimming boss, the calmer swell for the headset, the headset entry of that fight and its guard) together with the repairs
+// of 0.18.1 above. Nothing of either was left out; the version tells this build from the public 0.19.0.
+export const VERSION = 'crest-run 0.19.1', BUILD = '2026-12-12 #9036b10f';
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const BAY_GAME = document.body.dataset.game === 'bay';
@@ -1519,11 +1527,16 @@ function paintMenu() {
       + `<span class="medal"><span class="medal-dot ${medal || 'none'}"></span></span><b>${d.name}</b><small>${open ? `${w.label}, ${d.laps} laps` : `Finish in the top 3 on ${COURSE_DEFS[COURSE_KEYS[i - 1]].name}`}</small><small>${open ? (best ? 'Best ' + PR.fmtTime(best.time) : 'No time yet') : lock + 'Locked'}</small></button>`;
   }).join('');
   $('m-tunes').innerHTML = TUNE_KEYS.map((k) => { const open = s.unlocked.tunes.includes(k); return `<button data-tune="${k}" class="${k === sel.tune ? 'on' : ''} ${open ? '' : 'locked'}">${open ? '' : lock}${TUNES[k].label}</button>`; }).join('');
-  const craft = sel.boat === 'yacht' ? 'yacht' : (stage.jukungVariant === 'mk' ? 'mk' : 'sun');
+  // which of the three cards is lit: a jukung by its sail, the yacht, or none while another boat of the fleet is chosen (then
+  // the boat button beside the colours is lit and carries its name)
+  const craft = sel.boat === 'jukung' ? (stage.jukungVariant === 'mk' ? 'mk' : 'sun') : sel.boat === 'yacht' ? 'yacht' : '';
   $('m-boats').innerHTML = [['sun', 'Sun jukung'], ['mk', 'MonkeyKing jukung'], ['yacht', 'Yacht']].map(([id, name]) => `<button type="button" data-craft="${id}" class="boat-card${craft === id ? ' on' : ''}" aria-pressed="${craft === id ? 'true' : 'false'}"><b>${name}</b></button>`).join('');
-  $('m-liveries').classList.toggle('hidden', craft !== 'yacht');
-  $('m-liveries').innerHTML = craft !== 'yacht' ? '' : LIVERY_KEYS.map((k) => { const L = LIVERIES[k], col = L.amount ? `rgb(${L.color.map((v) => Math.round(255 * Math.sqrt(v))).join(',')})` : '#f6f6f2', open = s.unlocked.liveries.includes(k);
-    return `<button data-livery="${k}" aria-label="${L.label}" class="${k === sel.livery && sel.boat === 'yacht' ? 'on' : ''} ${open ? '' : 'locked'}"><i style="background:${col}"></i>${open ? '' : '<span class="lock"></span>'}</button>`; }).join('');
+  // beside the cards, while a boat of the races is chosen: the yacht's six colours, then one button that steps through the boats
+  // of the fleet (the yacht, the RIB, the jet, the heart, the catamaran); the jukung has its two cards
+  $('m-liveries').classList.toggle('hidden', sel.boat === 'jukung');
+  $('m-liveries').innerHTML = sel.boat === 'jukung' ? '' : LIVERY_KEYS.map((k) => { const L = LIVERIES[k], col = L.amount ? `rgb(${L.color.map((v) => Math.round(255 * Math.sqrt(v))).join(',')})` : '#f6f6f2', open = s.unlocked.liveries.includes(k);
+    return `<button data-livery="${k}" aria-label="${L.label}" class="${k === sel.livery && sel.boat === 'yacht' ? 'on' : ''} ${open ? '' : 'locked'}"><i style="background:${col}"></i>${open ? '' : '<span class="lock"></span>'}</button>`; }).join('')
+    + `<button data-boat="next" aria-label="Boat: ${FLEET[sel.boat].label}. Tap for the next boat" class="boat ${sel.boat !== 'yacht' ? 'on' : ''}">${FLEET[sel.boat].label}</button>`;
   $('m-diff').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.diff === sel.difficulty));
   $('m-diff-wrap').classList.toggle('hidden', sel.mode === 'trial'); $('m-diff-label').textContent = rescue ? (sel.level === DRAGON.key ? 'Fire' : sel.level === LEVI.key || sel.level === HAWK.key ? 'Fury' : VOYAGES[sel.level] ? 'Current' : 'Sharks') : 'Rivals';
   $('b-go').textContent = sel.mode === 'race' ? 'RACE' : rescue ? (sel.level === DRAGON.key || sel.level === LEVI.key || sel.level === HAWK.key ? 'FIGHT' : VOYAGES[sel.level] ? 'SAIL' : 'RESCUE') : 'GO';
@@ -1546,7 +1559,7 @@ function menuClick(e) {
   else if (b.dataset.tune) { if (!s.unlocked.tunes.includes(b.dataset.tune)) return toast(`${TUNES[b.dataset.tune].label} tune: ${PR.UNLOCKS.tunes[b.dataset.tune]}.`); sel.tune = b.dataset.tune; }
   else if (b.dataset.craft) { G.craft = b.dataset.craft; useCraft(b.dataset.craft); saveNow(); if (!BAY_GAME && G.mode === 'demo') stage.setBoats(['yacht', 'yacht', 'yacht', sel.boat]); }
   else if (b.dataset.livery) { if (!s.unlocked.liveries.includes(b.dataset.livery)) return toast(`${LIVERIES[b.dataset.livery].label}: ${PR.UNLOCKS.liveries[b.dataset.livery]}.`); sel.livery = b.dataset.livery; sel.boat = 'yacht'; G.craft = 'yacht'; settings().boat = 'yacht'; saveNow(); stage.setBoats(['yacht', 'yacht', 'yacht', 'yacht']); stage.boats[3] && stage.boats[3].vis.setLivery(sel.livery); }
-  else if (b.dataset.boat) { sel.boat = FLEET_KEYS[(FLEET_KEYS.indexOf(sel.boat) + 1) % FLEET_KEYS.length]; settings().boat = sel.boat; saveNow(); stage.setBoats(['yacht', 'yacht', 'yacht', sel.boat]); toast(`${FLEET[sel.boat].label}: ${BOAT_STATS[sel.boat].note}.`, 3200); }
+  else if (b.dataset.boat) { const step = FLEET_KEYS.filter((k) => k !== 'jukung'); sel.boat = step[(step.indexOf(sel.boat) + 1) % step.length]; G.craft = 'yacht'; settings().boat = sel.boat; saveNow(); stage.setBoats(['yacht', 'yacht', 'yacht', sel.boat]); toast(`${FLEET[sel.boat].label}: ${BOAT_STATS[sel.boat].note}.`, 3200); }
   else if (b.dataset.diff) { sel.difficulty = b.dataset.diff; settings().difficulty = sel.difficulty; saveNow(); }
   paintMenu();
 }
@@ -1554,7 +1567,7 @@ function menuClick(e) {
 // ---------- settings and the test card ----------
 function paintSettings() {
   const s = settings(), comfort = feedback.configure(s);
-  document.querySelectorAll('#set-grid [data-set]').forEach((box) => box.querySelectorAll('button').forEach((b) => {
+  document.querySelectorAll('#s-settings [data-set]').forEach((box) => box.querySelectorAll('button').forEach((b) => {
     const cur = Object.prototype.hasOwnProperty.call(comfort, box.dataset.set) ? comfort[box.dataset.set] : s[box.dataset.set];
     b.classList.toggle('on', String(cur) === b.dataset.v);
   }));
@@ -1563,6 +1576,12 @@ function paintSettings() {
   $('set-shake').value = shakePct; $('set-shake-v').textContent = shakePct;
   $('set-flash').value = comfort.flash.toFixed(2); $('set-flash-v').textContent = comfort.flash.toFixed(2);
   $('set-haptic').value = hapPct; $('set-haptic-v').textContent = hapPct;
+}
+// the settings have two pages in the one panel (css: #s-settings.feel): the game's own, and shake, flash and haptics
+function settingsPage(feel) {
+  $('s-settings').classList.toggle('feel', !!feel); $('set-title').textContent = feel ? 'Settings: shake and haptics' : 'Settings';
+  const b = $('b-set-feel'); b.textContent = feel ? 'Back to settings' : 'Shake and haptics'; b.setAttribute('aria-pressed', feel ? 'true' : 'false');
+  const p = $('s-settings').querySelector('.panel'); if (p) p.scrollTop = 0;
 }
 function settingsClick(e) {
   const b = e.target.closest('button'), box = b && b.closest('[data-set]'); if (!box) return; sound.resume(); sound.sfx('click');
@@ -1744,7 +1763,8 @@ function wire() {
   tap('b-title-settings', () => { G.back = 'title'; paintSettings(); show('settings'); });
   tap('b-menu-settings', () => { G.back = 'menu'; paintSettings(); show('settings'); });
   tap('b-pause-settings', () => { G.back = 'pause'; paintSettings(); show('settings'); });
-  tap('b-set-done', () => { if (G.back === 'menu') paintMenu(); if (harbourOn() && G.back === 'bay') paintBay(); show(G.back || 'menu'); });
+  tap('b-set-feel', () => settingsPage(!$('s-settings').classList.contains('feel')));
+  tap('b-set-done', () => { settingsPage(false); if (G.back === 'menu') paintMenu(); if (harbourOn() && G.back === 'bay') paintBay(); show(G.back || 'menu'); });
   tap('b-recal', () => { if (!G.started) return toast('Press START first.'); if (!controls.tiltAvailable()) return toast('No motion data on this device.'); G.afterCal = G.back; controls.mode = 'none'; beginCal(); });
   tap('b-card', () => { $('card-text').textContent = cardText(); show('card'); });
   tap('b-card-done', () => { paintSettings(); show('settings'); });
@@ -1757,7 +1777,7 @@ function wire() {
   tap('b-cal-touch', () => finishCal('touch', 'Touch steering: slide your left thumb, boost with your right.'));
   tap('b-cal-anyway', () => { const r = controls.calibrate(true); if (r.ok) finishCal('tilt', 'Straight ahead is set.'); else toast('Still moving too much: rest your elbows, or steer by touch.'); });
   $('s-menu').addEventListener('click', menuClick);
-  $('set-grid').addEventListener('click', settingsClick);
+  $('set-grid').addEventListener('click', settingsClick); $('set-feel').addEventListener('click', settingsClick);
   $('set-maxdeg').addEventListener('input', (e) => { settings().maxDeg = +e.target.value; $('set-maxdeg-v').textContent = e.target.value; controls.setOptions({ maxDeg: settings().maxDeg, invert: !!settings().invert }); });
   $('set-maxdeg').addEventListener('change', saveNow);
   $('set-shake').addEventListener('input', (e) => { settings().shakeStrength = +e.target.value / 100; applySettings(); paintSettings(); });

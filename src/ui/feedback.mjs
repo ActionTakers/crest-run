@@ -294,7 +294,7 @@ function safePulse(actuator, value, duration) {
 // colour sits: a CSS percentage, and a gradient angle whose last stop is that
 // edge. 0 degrees is up. One fade of VIGNETTE_MS, not a loop. showEdge does
 // not rate-limit: the caller keeps flashes inside its studio budget, at most
-// 2 a second in any 10° of the view, and never a full-field white or red.
+// 2 a second in any 10 degrees of the view, and never a full-field white or red.
 export function edgeAnchor(dir) {
   const x = clamp(Number(dir && dir.x) || 0, -1, 1);
   const y = clamp(Number(dir && dir.y) || 0, -1, 1);

@@ -191,12 +191,22 @@ export function tickJukung(group, s) {
   if (!P) P = group.userData.jk = { sail: group.getObjectByName('jk-sail'), cloth: group.getObjectByName('jk-cloth'), look: group.getObjectByName('jk-lookout'), arm: group.getObjectByName('jk-arm'), y0: null, a: 0, up: 0 };
   const k = clamp(s.u / (s.top || 27), 0, 1.2);
   if (P.sail) { P.sail.rotation.y = 0.42 + clamp(0.3 * s.turn, -0.3, 0.3) + 0.025 * Math.sin(s.t * 2.3) * (0.4 + k); if (P.cloth) { P.cloth.scale.x = 0.45 + 0.7 * Math.min(1, k) + 0.06 * Math.sin(s.t * 5.1); const o = s.see === undefined ? 1 : s.see; if (P.cloth.material.opacity !== o) { P.cloth.material.opacity = o; P.cloth.material.depthWrite = o >= 0.99; } } }
-  if (P.look) {
-    P.look.visible = s.own !== false;
-    if (P.y0 === null) P.y0 = P.look.position.y;
-    const has = s.look !== null && s.look !== undefined && Number.isFinite(s.look), want = has ? clamp(-s.look, -2.4, 2.4) : 0;
-    P.a += (want - P.a) * 0.12; P.up += ((has ? 1 : 0) - P.up) * 0.1;
-    P.look.rotation.y = P.a * 0.55; P.look.position.y = P.y0 + 0.012 * Math.sin(s.t * 3.1) * (1 + 2 * k);
-    if (P.arm) P.arm.rotation.set(1.15 - 1.45 * P.up, P.a * 0.45, 0, 'YXZ');
-  }
+  moveLookout(P, s, k);
+}
+// The lookout's own motion: he turns to what he points at, his arm rises, he bobs with the speed. P: { look, arm, y0, a, up }.
+function moveLookout(P, s, k) {
+  if (!P.look) return;
+  P.look.visible = s.own !== false;
+  if (P.y0 === null) P.y0 = P.look.position.y;
+  const has = s.look !== null && s.look !== undefined && Number.isFinite(s.look), want = has ? clamp(-s.look, -2.4, 2.4) : 0;
+  P.a += (want - P.a) * 0.12; P.up += ((has ? 1 : 0) - P.up) * 0.1;
+  P.look.rotation.y = P.a * 0.55; P.look.position.y = P.y0 + 0.012 * Math.sin(s.t * 3.1) * (1 + 2 * k);
+  if (P.arm) P.arm.rotation.set(1.15 - 1.45 * P.up, P.a * 0.45, 0, 'YXZ');
+}
+// The same lookout on a boat that is a model (view/jukung-model.mjs has no figure on its bow): one frame of his motion.
+// s as for tickJukung: { t, u, top, look, own }.
+export function tickLookout(group, s) {
+  let P = group.userData.lk;
+  if (!P) P = group.userData.lk = { look: group.getObjectByName('jk-lookout'), arm: group.getObjectByName('jk-arm'), y0: null, a: 0, up: 0 };
+  moveLookout(P, s, clamp(s.u / (s.top || 27), 0, 1.2));
 }

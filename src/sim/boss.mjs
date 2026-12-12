@@ -8,9 +8,9 @@
 // stand-in driver below, never by a person on a phone. Tests: tests/boss.test.mjs.
 // World and headings as in race-sim.mjs.
 // Lab (on 0.18.0): swim, swell and SIZE=5 were ported from an uncommitted 0.13.0-era boss.mjs
-// (sha256 f5f57bdb…d5fd). 0.18.0 import query strings and caller interfaces are kept.
-import { DT, BOOST, Race } from './race-sim.mjs?v=9816e703';
-import { buildCourse, wrapA } from './courses.mjs?v=9816e703';
+// (sha256 f5f57bdb...d5fd). 0.18.0 import query strings and caller interfaces are kept.
+import { DT, BOOST, Race } from './race-sim.mjs?v=9036b10f';
+import { buildCourse, wrapA } from './courses.mjs?v=9036b10f';
 
 const DEG = Math.PI / 180;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -45,13 +45,13 @@ export function crestAt(x, z, pose, t) {
   return SWELL.height * Math.max(0, 1 - r / SWELL.reach) * ((1 + Math.cos(phase)) * 0.5) ** 5;
 }
 // Comfort and the XR camera (lab, Vera 30-11-2026). Named limits, not a medical claim.
-// Raw swell is about 7.6 s (~0.13 Hz), in the 0.1–0.3 Hz nausea band. In VR, boat pitch and
+// Raw swell is about 7.6 s (~0.13 Hz), in the 0.1-0.3 Hz nausea band. In VR, boat pitch and
 // roll must not reach the camera; only a low-passed, capped heave may. Comfort on (the default)
 // also reduces swell amplitude in VR; the period is unchanged. Non-VR chase keeps full swell.
 export const PLAYER_CLEARANCE = 1.3;     // metres; nothing of the boss closer than this to the player
 export const VR_SWELL_SCALE = 0.25;      // comfort-on amplitude scale in VR
 export const VR_SWELL_HEAVE_MAX = 0.12;  // metres of swell heave allowed to reach the XR camera
-export const VR_SWELL_HEAVE_TAU = 2;     // seconds; first-order low-pass, fc ≈ 0.08 Hz
+export const VR_SWELL_HEAVE_TAU = 2;     // seconds; first-order low-pass, fc about 0.08 Hz
 
 export function swellComfortScale({ xr = false, comfort = 'on' } = {}) {
   if (xr && comfort !== 'off') return VR_SWELL_SCALE;
@@ -93,7 +93,7 @@ export function vrCameraFromSwell(dampedHeave, { max = VR_SWELL_HEAVE_MAX } = {}
 // that with 0.35 * rideY, and the Worldbearer rig uses the same helper so the head only gets the
 // damped base plus the already capped camHeave.
 export const XR_RIDE_Y_SCALE = 0.35;     // same factor as the Iron Hawk deck rig
-export const XR_HEAD_Y_AMP_MAX = 0.25;   // metres; Comfort half of (max−min) rig Y over 60 s (measured 0.183 m)
+export const XR_HEAD_Y_AMP_MAX = 0.25;   // metres; Comfort half of (max-min) rig Y over 60 s (measured 0.183 m)
 export const DRAGON_XR = Object.freeze({ ahead: 0.4, side: 0, floor: 0.55 });
 export function dampedRideY(rideY, scale = XR_RIDE_Y_SCALE) {
   return (Number.isFinite(rideY) ? rideY : 0) * scale;

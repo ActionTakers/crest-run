@@ -3,28 +3,28 @@
 // shows it, interpolated between the last two physics steps so the picture is smooth at any frame rate.
 // Written 2026-11-13 by the yacht project session.
 import * as THREE from 'three';
-import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, DRAGON_XR } from '../sim/boss.mjs?v=9816e703';
-import * as W from '../sim/waves.mjs?v=9816e703';
-import { pointInto, wrapA } from '../sim/courses.mjs?v=9816e703';
-import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=9816e703';
-import { Sea } from './sea.mjs?v=9816e703';
-import { Post } from './post.mjs?v=9816e703';
-import { Wake, Spray } from './fx.mjs?v=9816e703';
-import { loadYacht, BoatVisual } from './boats.mjs?v=9816e703';
-import { Scenery } from './scenery.mjs?v=9816e703';
-import { RescueView } from './rescue-view.mjs?v=9816e703';
-import { People, crewClip, tick, JACK, CAST_H, SIT_HIP } from './people.mjs?v=9816e703';
-import { BossView } from './boss-view.mjs?v=9816e703';
-import { LeviathanView } from './leviathan-view.mjs?v=9816e703';
-import { DeckView } from './deck-view.mjs?v=9816e703';
-import { FLEET } from './fleet.mjs?v=9816e703';
-import { Dash } from './dash.mjs?v=9816e703';
-import { shakePose, DEFAULT_FEEDBACK_SETTINGS } from '../ui/feedback.mjs?v=9816e703';
-import { makeJukung, tickJukung } from './jukung.mjs?v=9816e703';
-import { loadMonkeykingBoat, bindMonkeykingBoat, tickMonkeykingBoat } from './jukung-model.mjs?v=9816e703';
-import { makeRacingJukung, tickRacingJukung } from './jukung-racing.mjs?v=9816e703';
-import { JUKUNG_SPEC } from '../sim/jukung-spec.mjs?v=9816e703';
-import { BayView } from './bay-view.mjs?v=9816e703';
+import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, DRAGON_XR } from '../sim/boss.mjs?v=9036b10f';
+import * as W from '../sim/waves.mjs?v=9036b10f';
+import { pointInto, wrapA } from '../sim/courses.mjs?v=9036b10f';
+import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=9036b10f';
+import { Sea } from './sea.mjs?v=9036b10f';
+import { Post } from './post.mjs?v=9036b10f';
+import { Wake, Spray } from './fx.mjs?v=9036b10f';
+import { loadYacht, BoatVisual } from './boats.mjs?v=9036b10f';
+import { Scenery } from './scenery.mjs?v=9036b10f';
+import { RescueView } from './rescue-view.mjs?v=9036b10f';
+import { People, crewClip, tick, JACK, CAST_H, SIT_HIP } from './people.mjs?v=9036b10f';
+import { BossView } from './boss-view.mjs?v=9036b10f';
+import { LeviathanView } from './leviathan-view.mjs?v=9036b10f';
+import { DeckView } from './deck-view.mjs?v=9036b10f';
+import { FLEET } from './fleet.mjs?v=9036b10f';
+import { Dash } from './dash.mjs?v=9036b10f';
+import { shakePose, DEFAULT_FEEDBACK_SETTINGS } from '../ui/feedback.mjs?v=9036b10f';
+import { makeJukung, makeLookout, tickJukung, tickLookout } from './jukung.mjs?v=9036b10f';
+import { loadMonkeykingBoat, bindMonkeykingBoat, tickMonkeykingBoat } from './jukung-model.mjs?v=9036b10f';
+import { makeRacingJukung, tickRacingJukung } from './jukung-racing.mjs?v=9036b10f';
+import { JUKUNG_SPEC } from '../sim/jukung-spec.mjs?v=9036b10f';
+import { BayView } from './bay-view.mjs?v=9036b10f';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
@@ -41,6 +41,7 @@ export const TIERS = {
 // roll: how much it leans with the hull; lead: how far it looks into a turn.
 // where a skipper stands on the yacht, as shares of its height (above the waterline) and its length (ahead of the middle)
 export const HELM = { y: 0.47, z: -0.02, drop: 0.44 };   // drop: how far a seated skipper is lowered onto the helm seat, metres
+export const LOOKOUT_HIP = 0.2;                           // how far the round monkey's hips are above the deck he sits on, metres (his model is 1.5 times its drawing)
 export const BOW = { y: 0.6, z: 2.7 };                   // where the jukung's lookout sits: the height of his hips and how far ahead of the middle, metres
 export const KING_UP = 0.12;                             // the king's hips over a crew figure's at the same seat, metres
 export const CAMS = {
@@ -91,7 +92,7 @@ export class Stage {
     if (variant) this.jukungVariant = variant === 'mk' ? 'mk' : 'sun';
     else if (this.jukungVariant !== 'mk') this.jukungVariant = 'sun';
     if (bay) {
-      this.yacht = await loadMonkeykingBoat(base, this.jukungVariant);
+      this.yacht = await this.loadJukungModel();
       this.yacht.key = 'jukung'; this.yacht.paint = false;
     } else {
       this.yacht = await loadYacht(base + 'models/yacht-b04.glb');
@@ -100,7 +101,7 @@ export class Stage {
     this.dash = new Dash();                                                   // the display inside the cockpit (view/dash.mjs)
     this.fleet = { [this.yacht.key]: this.yacht }; this.fleetLoads = new Map(); // the other boats' models arrive when needed
     if (!bay) {
-      const jk = await loadMonkeykingBoat(base, this.jukungVariant);
+      const jk = await this.loadJukungModel();
       jk.key = 'jukung'; jk.paint = false; this.fleet.jukung = jk;             // ready before the title, so the player's boat does not pop in
     }
     await this.scenery.load(base + 'models/kit.glb');
@@ -282,13 +283,21 @@ export class Stage {
       return this.setBoats(this.boats.map((B) => B.want || B.key || 'yacht')).then(() => model);
     });
   }
+  // The model jukung (view/jukung-model.mjs). The model has no figure on its bow: on a voyage without the little captain there,
+  // the round monkey of the boat drawn in code keeps the lookout (a stand-in drawn in code, as on that boat). He sits on the
+  // model's bow socket and stays hidden until update() shows him.
+  async loadJukungModel() {
+    const t = await loadMonkeykingBoat(this.base, this.jukungVariant || 'sun'), lk = makeLookout(), bow = t.sockets.bow;
+    lk.position.set(bow.x, bow.y - LOOKOUT_HIP, bow.z); lk.visible = false; t.template.add(lk); t.triangles += lk.userData.triangles;
+    return t;
+  }
   // the model of one boat; the promise gives null when the file does not arrive (that boat stays a yacht)
   loadBoat(key) {
     if (this.fleet[key]) return Promise.resolve(this.fleet[key]);
     if (!FLEET[key]) return Promise.resolve(null);
     if (FLEET[key].make === 'jukung') { const t = makeJukung(); t.key = key; t.paint = false; this.fleet[key] = t; return Promise.resolve(t); }   // made in code: nothing to wait for
     if (FLEET[key].make === 'jukung-model') {
-      if (!this.fleetLoads.has(key)) this.fleetLoads.set(key, loadMonkeykingBoat(this.base, this.jukungVariant || 'sun')
+      if (!this.fleetLoads.has(key)) this.fleetLoads.set(key, this.loadJukungModel()
         .then((t) => { t.key = key; t.paint = false; this.fleet[key] = t; return t; })
         .catch((e) => { console.warn(`boat ${key} not loaded: ${e && e.message}`); this.fleetLoads.delete(key); return null; }));
       return this.fleetLoads.get(key);
@@ -461,7 +470,8 @@ export class Stage {
           w.update(B.x + rx * s, B.z + rz * s, B.h, b.air ? 0 : B.u * clamp(load, 0, 1), tSim, 0);
         });
       } else if (B.fw) for (const w of B.fw) w.mesh.visible = false;
-      if (B.vis.group.userData.monkeyking) tickMonkeykingBoat(B.vis.group, { dt, steer: b.steer });
+      if (B.vis.group.userData.monkeyking) { tickMonkeykingBoat(B.vis.group, { dt, steer: b.steer });
+        tickLookout(B.vis.group, { t: this.time + i * 1.7, u: B.u, top: b.P.top, look: i === this.focus ? this.lookAt : null, own: i === this.focus && !!this.voyage && !(this.jack && this.jackAt === 'bow') }); }   // the round monkey: only on a voyage, and only while the little captain is not on the bow
       else if (B.key === 'jukung') tickJukung(B.vis.group, { t: this.time + i * 1.7, u: B.u, top: b.P.top, turn: clamp(b.r, -1, 1), look: i === this.focus ? this.lookAt : null, own: !(i === this.focus && this.jack && this.jackAt === 'bow'), see: i === this.focus && !this.relCam && !this.debugCam && this.cam.mode !== 'orbit' && !(CAMS[this.cam.key] || {}).eye ? 0.8 : 1 });   // the sail, and the lookout's arm
       if (B.key === 'jukung-racer') {
         tickRacingJukung(B.vis.group, { t: this.time + i * 1.7, u: B.u, top: b.P.top, turn: clamp(b.r, -1, 1), look: null, own: false, sailing: b.sailing || null });
