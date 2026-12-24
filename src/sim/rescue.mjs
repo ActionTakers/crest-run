@@ -8,8 +8,9 @@
 // never by a person on a phone. Tests: tests/rescue.test.mjs.
 // World and headings as in race-sim.mjs: forward f = (-sin h, cos h), right r = (-cos h, -sin h); an angle a around the island
 // puts a point at (cos a, sin a) * radius, and a boat that circles with growing a has heading h = a and the island on its right.
-import { DT, BOOST, Race } from './race-sim.mjs?v=9036b10f';
-import { buildCourse, wrapA } from './courses.mjs?v=9036b10f';
+import { DT, BOOST, Race } from './race-sim.mjs?v=5e77c848';
+import { buildCourse, wrapA } from './courses.mjs?v=5e77c848';
+import { SLIDE } from './boss.mjs?v=5e77c848';
 
 const DEG = Math.PI / 180;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -75,7 +76,7 @@ export class Rescue {
     L.sharks.forEach((n, w) => { for (let j = 0; j < n; j++) this.sharks.push({ i: this.sharks.length, wave: w, j, st: S.none, x: 0, z: 0, h: 0, v: 0, hp: L.hp, t: 0, target: -1, at: 0 }); });
     for (let i = 0; i < 28; i++) this.shells.push({ on: false, x: 0, z: 0, vx: 0, vz: 0, t: 0, life: 0 });
     this.wave = -1; this.waveT = -1e9; this.saved = 0; this.lost = 0; this.over = false; this.endT = null;
-    this.cool = 0; this.lock = -1; this.shots = 0; this.hits = 0; this.sunk = 0; this.rams = 0; this.agroundT = -1e9;
+    this.cool = 0; this.lock = -1; this.shots = 0; this.hits = 0; this.sunk = 0; this.rams = 0; this.agroundT = -1e9; this.slide = { t: -1e9, k: 0 };
     this.me = race.boats[race.player >= 0 ? race.player : 0];
     this.me.boostE = RESCUE.boost0;
     this.auto = { target: -1, retT: 0 };
@@ -117,9 +118,33 @@ export class Rescue {
       if (fn < 0.25) { const tx = -nz, tz = nx, k = fx * tx + fz * tz >= 0 ? 1 : -1, hd = Math.atan2(-(tx * k + nx * 0.3), tz * k + nz * 0.3); b.h = wrapA(b.h + clamp(wrapA(hd - b.h), -2.2 * DT, 2.2 * DT)); }
       return vn < 0 ? -vn : 0.01;
     };
-    let v = hit(I.x, I.z, I.r + 4.5);
-    for (let k = -2; k <= 2; k++) v = Math.max(v, hit(SHIP.x + SHIP.ax * k * SHIP.len * 0.2, SHIP.z + SHIP.az * k * SHIP.len * 0.2, SHIP.beam * 0.5 + 4));
+    const v = Math.max(hit(I.x, I.z, I.r + 4.5), this.keepOffShip(b));
     if (v > 1.5 && this.race.t - this.agroundT > 0.6) { this.agroundT = this.race.t; this.ev({ type: 'aground', v }); }
+  }
+  // The ship is one straight hull with round ends. (Until 0.19.2 five circles in a row stood for it, and a yacht that nosed into the
+  // dip between two of them lay still there for good: in every step the one circle turned its bow aside and the other turned it
+  // back.) Along the ship the bow swings as it does along the dragon (SLIDE in sim/boss.mjs): on between the touches, always to
+  // the one side that the first touch gave it, and a player who steers picks the side. Returns how hard the yacht ran into it, m/s.
+  keepOffShip(b) {
+    const S = this.slide, now = this.race.t, end = SHIP.len * 0.4, rad = SHIP.beam * 0.5 + 4;
+    const at = clamp((b.x - SHIP.x) * SHIP.ax + (b.z - SHIP.z) * SHIP.az, -end, end);   // the place on its axis nearest to the yacht
+    const dx = b.x - SHIP.x - SHIP.ax * at, dz = b.z - SHIP.z - SHIP.az * at, d = Math.hypot(dx, dz), nx = dx / d, nz = dz / d; let v = 0;
+    if (d < 1e-6 || d > rad + SLIDE.reach) return 0;
+    if (d < rad) {
+      const vn = b.vx * nx + b.vz * nz;
+      b.x += nx * (rad - d); b.z += nz * (rad - d);
+      if (vn < 0) { b.vx -= vn * nx * 1.2; b.vz -= vn * nz * 1.2; v = -vn; }
+      if (now - S.t > SLIDE.s) S.k = 0;                            // a new hit: its side is chosen below
+      S.t = now;
+    }
+    const fx = -Math.sin(b.h), fz = Math.cos(b.h);
+    if (now - S.t <= SLIDE.s && fx * nx + fz * nz < SLIDE.out) {
+      const along = (k) => wrapA(Math.atan2(nz * k - nx * 0.3, nx * k + nz * 0.3) - b.h);
+      if (Math.abs(b.r) > SLIDE.helm) S.k = Math.sign(b.r) === Math.sign(along(1)) ? 1 : -1;
+      else if (!S.k) S.k = fz * nx - fx * nz >= 0 ? 1 : -1;
+      b.h = wrapA(b.h + clamp(along(S.k), -SLIDE.rate * DT, SLIDE.rate * DT));
+    }
+    return v;
   }
   // waves: the ship lets the next group go when the time has come, or early once the sea is empty
   waves(T) {

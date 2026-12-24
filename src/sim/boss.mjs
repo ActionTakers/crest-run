@@ -9,8 +9,8 @@
 // World and headings as in race-sim.mjs.
 // Lab (on 0.18.0): swim, swell and SIZE=5 were ported from an uncommitted 0.13.0-era boss.mjs
 // (sha256 f5f57bdb...d5fd). 0.18.0 import query strings and caller interfaces are kept.
-import { DT, BOOST, Race } from './race-sim.mjs?v=9036b10f';
-import { buildCourse, wrapA } from './courses.mjs?v=9036b10f';
+import { DT, BOOST, Race } from './race-sim.mjs?v=5e77c848';
+import { buildCourse, wrapA } from './courses.mjs?v=5e77c848';
 
 const DEG = Math.PI / 180;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -157,9 +157,14 @@ export const ORDER = [0, 3, 4, 1, 2, 5];
 export const BOSS = {
   range: 330, cone: 32 * DEG, rate: 4.5, shellV: 310, hitR: 9, spread: 0.012, crystalHp: 10,
   hull: 5, fireS: 2.7, fireR: 8, hitKeep: 0.55, boost0: 40, boostCrystal: 20, boostRegen: 2.5, capS: 680,
-  // per level: seconds between throws; from how many crystals broken on he throws two at once; how far his aim can be off (m)
-  levels: { easy: { every: 4.6, two: 99, aim: 13 }, normal: { every: 3.9, two: 5, aim: 13 }, hard: { every: 3.1, two: 3, aim: 6.5 } },
+  // per level: seconds between throws; from how many crystals broken on he throws two at once; how far his aim can be off (m;
+  // fire inside fireR costs hull, so a yacht that sails straight on is hit by every throw on Normal and Hard, by about six in ten on Easy)
+  levels: { easy: { every: 4.6, two: 99, aim: 13 }, normal: { every: 3.9, two: 5, aim: 8 }, hard: { every: 3.1, two: 3, aim: 6.5 } },
 };
+
+// against the dragon: the bow swings on for s seconds after a touch while the body is nearer than reach (m), at rate (rad/s), until
+// it points outward by out; a helm that turns the yacht faster than helm (rad/s) picks the side
+export const SLIDE = { s: 1.5, reach: 12, rate: 2.2, out: 0.25, helm: 0.1 };
 
 let built = null;
 export function dragonCourse() {
@@ -183,10 +188,11 @@ export function bossSettings(course, { tune = 'cruise' } = {}) {
 //   silver time = the (k+s)-th fastest win with a hull of 2 or more (k+s = 10, 8, 5), rounded up to 0.1 s.
 // Everything else is unchanged: hull rules, the fight itself and its scales. Replace these with times from people (Vera's or
 // the owner's play) when there are some; tests/boss.test.mjs re-derives them from the pilot and fails if they drift.
+// Derived again by the same rule for build 0.19.2 (2026-12-17): the dragon lets go of the yacht and the boss aims closer on Normal.
 export const BOSS_MEDAL_TIMES = Object.freeze({
-  easy: Object.freeze({ gold: 224.2, silver: 231.2 }),
-  normal: Object.freeze({ gold: 222.5, silver: 225.7 }),
-  hard: Object.freeze({ gold: 221.9, silver: 236.6 }),
+  easy: Object.freeze({ gold: 229.3, silver: 235.5 }),
+  normal: Object.freeze({ gold: 226, silver: 230.8 }),
+  hard: Object.freeze({ gold: 226.1, silver: 235.8 }),
 });
 export function bossMedal(won, hull, time, difficulty = 'normal') {
   if (!won) return null;
@@ -203,7 +209,7 @@ export class Boss {
     this.fires = []; for (let i = 0; i < 6; i++) this.fires.push({ on: false, x: 0, z: 0, t: 0, x0: DRAGON.boss.x, y0: DRAGON.boss.y, z0: DRAGON.boss.z });
     this.open = 0;                                   // how far along ORDER the fight is
     this.total = this.crystals.length; this.broken = 0; this.hull = BOSS.hull; this.over = false; this.won = false; this.endT = null;
-    this.cool = 0; this.lock = -1; this.shots = 0; this.hits = 0; this.taken = 0; this.dodged = 0; this.nextFire = 4; this.agroundT = -1e9; this.throwT = -9;
+    this.cool = 0; this.lock = -1; this.shots = 0; this.hits = 0; this.taken = 0; this.dodged = 0; this.nextFire = 4; this.agroundT = -1e9; this.slide = { t: -1e9, k: 0 }; this.throwT = -9;
     this.me = race.boats[race.player >= 0 ? race.player : 0]; this.me.boostE = BOSS.boost0;
     this.body = DRAGON.body.map((c) => ({ ...c })); this.head = {}; this.swellScale = 1; this.moveWorld(0);
     this.auto = { target: -1, away: false, dodge: 0 };
@@ -245,16 +251,31 @@ export class Boss {
       race.playerDone();
     }
   }
-  // the dragon is solid; a bow that points into it swings round to run along it (as the island of the rescue level)
+  // The dragon is solid, and a bow that points into it swings round to run along it. The yacht bounces off at every touch, so the
+  // swing goes on between the touches for as long as it lies against the body (SLIDE), and always to the one side that the first
+  // touch chose: where the bow already pointed, or where the helm goes. (Up to build 0.19.1 the bow turned only in the steps of a
+  // touch, about a degree each, and in the notch between two circles each circle turned it the other way: a yacht that nobody
+  // steered could lie there for more than two minutes.)
   keepOut(b) {
-    let v = 0;
+    const S = this.slide, now = this.race.t; let v = 0, near = null, gap = SLIDE.reach;
     for (const c of this.body) {
-      const rad = c.r + 4.5, dx = b.x - c.x, dz = b.z - c.z, d = Math.hypot(dx, dz); if (d >= rad || d < 1e-6) continue;
+      const rad = c.r + 4.5, dx = b.x - c.x, dz = b.z - c.z, d = Math.hypot(dx, dz); if (d < 1e-6) continue;
+      if (d - rad < gap) { gap = d - rad; near = c; }
+      if (d >= rad) continue;
       const nx = dx / d, nz = dz / d, vn = b.vx * nx + b.vz * nz;
       b.x = c.x + nx * rad; b.z = c.z + nz * rad;
       if (vn < 0) { b.vx -= vn * nx * 1.2; b.vz -= vn * nz * 1.2; v = Math.max(v, -vn); }
-      const fx = -Math.sin(b.h), fz = Math.cos(b.h), fn = fx * nx + fz * nz;
-      if (fn < 0.25) { const tx = -nz, tz = nx, k = fx * tx + fz * tz >= 0 ? 1 : -1, hd = Math.atan2(-(tx * k + nx * 0.3), tz * k + nz * 0.3); b.h = wrapA(b.h + clamp(wrapA(hd - b.h), -2.2 * DT, 2.2 * DT)); }
+      if (now - S.t > SLIDE.s) S.k = 0;                          // a new hit: its side is chosen below
+      S.t = now;
+    }
+    if (near && now - S.t <= SLIDE.s) {
+      const dx = b.x - near.x, dz = b.z - near.z, d = Math.hypot(dx, dz), nx = dx / d, nz = dz / d, fx = -Math.sin(b.h), fz = Math.cos(b.h);
+      if (fx * nx + fz * nz < SLIDE.out) {
+        const along = (k) => wrapA(Math.atan2(nz * k - nx * 0.3, nx * k + nz * 0.3) - b.h);   // the turn that is left to run along the body on side k, a little outward
+        if (Math.abs(b.r) > SLIDE.helm) S.k = Math.sign(b.r) === Math.sign(along(1)) ? 1 : -1;
+        else if (!S.k) S.k = fz * nx - fx * nz >= 0 ? 1 : -1;
+        b.h = wrapA(b.h + clamp(along(S.k), -SLIDE.rate * DT, SLIDE.rate * DT));
+      }
     }
     if (v > 1.5 && this.race.t - this.agroundT > 0.6) { this.agroundT = this.race.t; this.ev({ type: 'aground', v }); }
   }

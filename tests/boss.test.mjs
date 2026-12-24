@@ -116,7 +116,8 @@ for (const difficulty of ['easy', 'normal', 'hard']) {
 }
 
 // Seeds 1 through 40, hard, stand-in at the wheel. Two fires can land on one tick and step hull by 2,
-// so a yacht on 1 hull ends at -1. summary() clamps that to 0. Measured on Node 24 with the swimming SIZE=5 fight: only seed 13.
+// so a yacht on 1 hull ends at -1. summary() clamps that to 0. Up to build 0.19.1 seed 13 ended so (the stand-in lay pinned against
+// the dragon). Since 0.19.2 the dragon lets go and none of the 40 does, so the test after this one makes the two landings itself.
 const SWEEP = Array.from({ length: 40 }, (_, i) => i + 1);
 
 function watchBoss(seed) {
@@ -134,7 +135,7 @@ function watchBoss(seed) {
   return { ticks, over: B.over, won: B.won, minHull, summaryHull: B.summary().hull, maxTicks };
 }
 
-test('boss hard seeds 1..40: raw hull reaches -1 only on seed 13, and the summary clamps it to 0', () => {
+test('boss hard seeds 1..40: every fight finishes, and the raw hull never ends below 0', () => {
   const negative = [];
   for (const seed of SWEEP) {
     const row = watchBoss(seed);
@@ -149,7 +150,17 @@ test('boss hard seeds 1..40: raw hull reaches -1 only on seed 13, and the summar
       assert.equal(row.won, false, `seed ${seed}`);
     }
   }
-  assert.deepEqual(negative, [13]);
+  assert.deepEqual(negative, []);
+});
+
+test('two fires that land on one tick on a yacht with 1 hull: the raw hull is -1, the summary says 0 and the fight is lost', () => {
+  const course = dragonCourse(), race = new Race(bossSettings(course), course), B = new Boss(race, { difficulty: 'hard', seed: 1 });
+  for (let i = 0; i < secondsTicks(4); i++) { race.step(0, 0, 0); B.step(); race.events.length = 0; }
+  B.hull = 1; B.nextFire = 1e9;
+  B.fires.forEach((f, i) => { f.on = i < 2; f.t = BOSS.fireS; f.x = B.me.x; f.z = B.me.z; });
+  race.step(0, 0, 0); B.step();
+  assert.equal(B.hull, -1); assert.equal(B.over, true); assert.equal(B.won, false);
+  assert.equal(B.summary().hull, 0); assert.equal(B.summary().medal, null);
 });
 
 test('the Worldbearer pose changes over time, follows swimPose, and keeps six crystals', () => {

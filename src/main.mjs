@@ -47,40 +47,44 @@
 // on the beach with nine lesson leaves a voyage; a Voyage tab in the menu; a film camera that travels with the boat.
 // 0.7.0 (the same day): each boat handles its own way (sim/boat-stats.mjs), a display inside the cockpit for the view from the
 // helm (view/dash.mjs), a fifth boat (the red catamaran without its lettering), and a ghost that remembers its boat.
-import { Stage, CAMS } from './view/stage.mjs?v=9036b10f';
-import { LIVERIES, LIVERY_KEYS } from './view/boats.mjs?v=9036b10f';
-import { OWNER, KING, JACK, crewFor } from './view/people.mjs?v=9036b10f';
-import { WORLDS } from './view/sky.mjs?v=9036b10f';
-import { getCourse, COURSE_DEFS, COURSE_KEYS, pointInto, wrapA, wrapS } from './sim/courses.mjs?v=9036b10f';
-import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encodeInputs, decodeInputs } from './sim/race-sim.mjs?v=9036b10f';
-import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=9036b10f';
-import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown } from './sim/boss.mjs?v=9036b10f';
-import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=9036b10f';
-import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep, thumbstickX } from './sim/deck.mjs?v=9036b10f';
-import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=9036b10f';
-import { makeVoyage, bayCourse, voyageSettings, voyageChoices, VOYAGES, VOYAGES_READY as VOYAGE_KEYS } from './sim/voyages.mjs?v=9036b10f';
+import { Stage, CAMS } from './view/stage.mjs?v=5e77c848';
+import { LIVERIES, LIVERY_KEYS } from './view/boats.mjs?v=5e77c848';
+import { OWNER, KING, JACK, crewFor } from './view/people.mjs?v=5e77c848';
+import { WORLDS } from './view/sky.mjs?v=5e77c848';
+import { getCourse, COURSE_DEFS, COURSE_KEYS, pointInto, wrapA, wrapS } from './sim/courses.mjs?v=5e77c848';
+import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encodeInputs, decodeInputs } from './sim/race-sim.mjs?v=5e77c848';
+import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=5e77c848';
+import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown } from './sim/boss.mjs?v=5e77c848';
+import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=5e77c848';
+import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep, thumbstickX } from './sim/deck.mjs?v=5e77c848';
+import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=5e77c848';
+import { makeVoyage, bayCourse, voyageSettings, voyageChoices, VOYAGES, VOYAGES_READY as VOYAGE_KEYS } from './sim/voyages.mjs?v=5e77c848';
 const VOYAGES_READY_ALL = VOYAGE_KEYS;
-import { FLEET, FLEET_KEYS, rivalBoats } from './view/fleet.mjs?v=9036b10f';
-import { BOAT_STATS, boatTweak } from './sim/boat-stats.mjs?v=9036b10f';
-import { Governor, RefreshWatch, measureRefresh } from './sim/governor.mjs?v=9036b10f';
-import * as PR from './sim/progress.mjs?v=9036b10f';
-import { Controls } from './ui/controls.mjs?v=9036b10f';
-import { Sound } from './ui/sound.mjs?v=9036b10f';
-import * as PF from './ui/platform.mjs?v=9036b10f';
-import { createFeedback, showEdge } from './ui/feedback.mjs?v=9036b10f';
-import { deckHapticName, deckEdge, deckDirection } from './ui/crest-feedback.mjs?v=9036b10f';
+import { FLEET, FLEET_KEYS, rivalBoats } from './view/fleet.mjs?v=5e77c848';
+import { BOAT_STATS, boatTweak } from './sim/boat-stats.mjs?v=5e77c848';
+import { Governor, RefreshWatch, measureRefresh } from './sim/governor.mjs?v=5e77c848';
+import * as PR from './sim/progress.mjs?v=5e77c848';
+import { Controls } from './ui/controls.mjs?v=5e77c848';
+import { Sound } from './ui/sound.mjs?v=5e77c848';
+import * as PF from './ui/platform.mjs?v=5e77c848';
+import { createFeedback, showEdge } from './ui/feedback.mjs?v=5e77c848';
+import { deckHapticName, deckEdge, deckDirection } from './ui/crest-feedback.mjs?v=5e77c848';
 // 0.18.1 (2026-12-11, the yacht project session, on the owner's word of that day): seven repairs of what the smoke test found on
 // 0.18.0. The course screen's foot is three rows, so the course cards keep their height and RACE stays on the screen of a small
 // phone; beside the yacht's colours the button that steps through the boats of the fleet is back; the settings stand on two
 // pages that each fit without scrolling; the result panel and the clock keep their own line height (css/game.css); the model
 // jukung carries the round monkey as its lookout on a voyage (view/stage.mjs, view/jukung.mjs).
-import { BAY_SAVE_KEY, BAY_JOURNEYS, makeBaySave, bayProgress } from './ui/bay-flow.mjs?v=9036b10f';
-import { makeSailingLesson, advanceSailingLesson } from './sim/sailing-lesson.mjs?v=9036b10f';
+import { BAY_SAVE_KEY, BAY_JOURNEYS, makeBaySave, bayProgress } from './ui/bay-flow.mjs?v=5e77c848';
+import { makeSailingLesson, advanceSailingLesson } from './sim/sailing-lesson.mjs?v=5e77c848';
 
 // 0.19.1 (2026-12-12, the yacht project session, on the owner's word of that day): build 0.19.0 of the public line (the first boss
 // as a swimming boss, the calmer swell for the headset, the headset entry of that fight and its guard) together with the repairs
 // of 0.18.1 above. Nothing of either was left out; the version tells this build from the public 0.19.0.
-export const VERSION = 'crest-run 0.19.1', BUILD = '2026-12-12 #9036b10f';
+// 0.19.2 (2026-12-17, the yacht project session, on the owner's word of that day): two repairs of the first boss. On Normal he aims
+// closer than on Easy again, and the dragon lets go of a yacht that ran into it (sim/boss.mjs).
+// 0.19.3 (2026-12-24, the yacht project session, on the owner's word of that day): the cargo ship of the rescue level lets go of a
+// yacht that ran into it, as the dragon does (sim/rescue.mjs, keepOffShip).
+export const VERSION = 'crest-run 0.19.3', BUILD = '2026-12-24 #5e77c848';
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const BAY_GAME = document.body.dataset.game === 'bay';
