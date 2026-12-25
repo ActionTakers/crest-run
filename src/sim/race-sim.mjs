@@ -8,10 +8,10 @@
 // own driver; two-way contact; a boost the driver controls; landings judged by steering; drafting; places; no per-step garbage.
 // World: metres; x and z on the water, y up. Heading h: forward f = (-sin h, cos h), right r = (-cos h, -sin h). Positive steer,
 // positive h and positive lateral offsets all mean right. Tests: tests/race-sim.test.mjs.
-import * as W from './waves.mjs?v=5e77c848';
-import { wrapA, wrapS, projectInto, pointInto, lineOffAt, speedProfile } from './courses.mjs?v=5e77c848';
-import { JUKUNG_SPEC, JUKUNG_PHYSICS } from './jukung-spec.mjs?v=5e77c848';
-import { makeSailingState, advanceSailing } from './sailing.mjs?v=5e77c848';
+import * as W from './waves.mjs?v=25ecfe4b';
+import { wrapA, wrapS, projectInto, pointInto, lineOffAt, speedProfile } from './courses.mjs?v=25ecfe4b';
+import { JUKUNG_SPEC, JUKUNG_PHYSICS } from './jukung-spec.mjs?v=25ecfe4b';
+import { makeSailingState, advanceSailing } from './sailing.mjs?v=25ecfe4b';
 
 export const DT = 1 / 120;                 // physics step, s
 export const COUNTDOWN_S = 3;
@@ -159,6 +159,9 @@ export class Race {
     // free: no laps, no gates and no time cap: the boat roams the course's lane and another module decides when it ends
     // (sim/rescue.mjs, 2026-11-15)
     this.free = this.nonRanked || !!this.settings.free;
+    // backCarve: carving (stepBoat) also speeds up a boat that moves backward. Every race, ghost, recorded fight and medal time was
+    // made with that, so it is the rule; a level can leave it out with backCarve: false (sim/rescue.mjs, 2026-12-25)
+    this.backCarve = this.settings.backCarve !== false;
     this.capS = this.free ? Infinity : this.settings.laps * course.len / 6 + 30;
     this.lastInT = null;                             // the race time at which the last rival finished with the player still out
     this._o = [0, 0, 0]; this._h = new Float64Array(6); this._in = { steer: 0, brake: 0, boost: 0 };
@@ -279,8 +282,9 @@ export class Race {
     u = b.vx * fx + b.vz * fz; v = b.vx * rx + b.vz * rz;
     if (!b.air) {
       const v1 = v * (brk ? b.kGripB : b.kGrip);
-      // carving: part of the energy of the lost sideways speed goes forward (never more than all of it)
-      u = Math.sign(u || 1) * Math.sqrt(u * u + P.carve * (v * v - v1 * v1)); v = v1;
+      // carving: part of the energy of the lost sideways speed goes on in the direction the boat moves (never more than all of it)
+      if (u >= 0 || this.backCarve) u = Math.sign(u || 1) * Math.sqrt(u * u + P.carve * (v * v - v1 * v1));
+      v = v1;
     }
     // ---- boost ----
     const want = !!(bst && racing && !b.finished && b.boostE > 0 && (b.boosting || b.boostE >= BOOST.minStart));

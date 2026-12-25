@@ -8,9 +8,9 @@
 // never by a person on a phone. Tests: tests/rescue.test.mjs.
 // World and headings as in race-sim.mjs: forward f = (-sin h, cos h), right r = (-cos h, -sin h); an angle a around the island
 // puts a point at (cos a, sin a) * radius, and a boat that circles with growing a has heading h = a and the island on its right.
-import { DT, BOOST, Race } from './race-sim.mjs?v=5e77c848';
-import { buildCourse, wrapA } from './courses.mjs?v=5e77c848';
-import { SLIDE } from './boss.mjs?v=5e77c848';
+import { DT, BOOST, Race } from './race-sim.mjs?v=25ecfe4b';
+import { buildCourse, wrapA } from './courses.mjs?v=25ecfe4b';
+import { SLIDE } from './boss.mjs?v=25ecfe4b';
 
 const DEG = Math.PI / 180;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -52,8 +52,11 @@ export function arenaCourse() {
     extraGates: [{ s: 60, lat: 0, width: 2 * ARENA.halfWidth }], ramps: [], arena: true, scenery: { islands: 9, liner: 1, cargo: 0, tug: 1, sails: 4, towers: 1 } });
   return built;
 }
+// backCarve: false (0.19.4): a yacht that comes back off the shore with its bow to it moves backward and sideways at once. Carving made
+// more backward speed of its sideways speed, as much as the engine gave forward, and at rest the helm does nothing: the yacht lay
+// still off the island for up to 40 s, also when the player steered away. Here a boat that moves backward gains nothing from carving.
 export function rescueSettings(course, { tune = 'cruise' } = {}) {
-  return { laps: 1, sea: { ...ARENA.sea }, boats: [{ name: 'You', tune, ai: null }], player: 0, band: 0, grid: 'back', free: true };
+  return { laps: 1, sea: { ...ARENA.sea }, boats: [{ name: 'You', tune, ai: null }], player: 0, band: 0, grid: 'back', free: true, backCarve: false };
 }
 export function medalFor(saved) { const m = RESCUE.medals; return saved >= m.gold ? 'gold' : saved >= m.silver ? 'silver' : saved >= m.bronze ? 'bronze' : null; }
 
