@@ -3,28 +3,29 @@
 // shows it, interpolated between the last two physics steps so the picture is smooth at any frame rate.
 // Written 2026-11-13 by the yacht project session.
 import * as THREE from 'three';
-import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, DRAGON_XR } from '../sim/boss.mjs?v=25ecfe4b';
-import * as W from '../sim/waves.mjs?v=25ecfe4b';
-import { pointInto, wrapA } from '../sim/courses.mjs?v=25ecfe4b';
-import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=25ecfe4b';
-import { Sea } from './sea.mjs?v=25ecfe4b';
-import { Post } from './post.mjs?v=25ecfe4b';
-import { Wake, Spray } from './fx.mjs?v=25ecfe4b';
-import { loadYacht, BoatVisual } from './boats.mjs?v=25ecfe4b';
-import { Scenery } from './scenery.mjs?v=25ecfe4b';
-import { RescueView } from './rescue-view.mjs?v=25ecfe4b';
-import { People, crewClip, tick, JACK, CAST_H, SIT_HIP } from './people.mjs?v=25ecfe4b';
-import { BossView } from './boss-view.mjs?v=25ecfe4b';
-import { LeviathanView } from './leviathan-view.mjs?v=25ecfe4b';
-import { DeckView } from './deck-view.mjs?v=25ecfe4b';
-import { FLEET } from './fleet.mjs?v=25ecfe4b';
-import { Dash } from './dash.mjs?v=25ecfe4b';
-import { shakePose, DEFAULT_FEEDBACK_SETTINGS } from '../ui/feedback.mjs?v=25ecfe4b';
-import { makeJukung, makeLookout, tickJukung, tickLookout } from './jukung.mjs?v=25ecfe4b';
-import { loadMonkeykingBoat, bindMonkeykingBoat, tickMonkeykingBoat } from './jukung-model.mjs?v=25ecfe4b';
-import { makeRacingJukung, tickRacingJukung } from './jukung-racing.mjs?v=25ecfe4b';
-import { JUKUNG_SPEC } from '../sim/jukung-spec.mjs?v=25ecfe4b';
-import { BayView } from './bay-view.mjs?v=25ecfe4b';
+import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, DRAGON_XR } from '../sim/boss.mjs?v=562a2fee';
+import * as W from '../sim/waves.mjs?v=562a2fee';
+import { pointInto, wrapA } from '../sim/courses.mjs?v=562a2fee';
+import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=562a2fee';
+import { Sea } from './sea.mjs?v=562a2fee';
+import { Post } from './post.mjs?v=562a2fee';
+import { Lighter } from './lighter.mjs?v=562a2fee';
+import { Wake, Spray } from './fx.mjs?v=562a2fee';
+import { loadYacht, BoatVisual } from './boats.mjs?v=562a2fee';
+import { Scenery } from './scenery.mjs?v=562a2fee';
+import { RescueView } from './rescue-view.mjs?v=562a2fee';
+import { People, crewClip, tick, JACK, CAST_H, SIT_HIP } from './people.mjs?v=562a2fee';
+import { BossView } from './boss-view.mjs?v=562a2fee';
+import { LeviathanView } from './leviathan-view.mjs?v=562a2fee';
+import { DeckView } from './deck-view.mjs?v=562a2fee';
+import { FLEET } from './fleet.mjs?v=562a2fee';
+import { Dash } from './dash.mjs?v=562a2fee';
+import { shakePose, DEFAULT_FEEDBACK_SETTINGS } from '../ui/feedback.mjs?v=562a2fee';
+import { makeJukung, makeLookout, tickJukung, tickLookout } from './jukung.mjs?v=562a2fee';
+import { loadMonkeykingBoat, bindMonkeykingBoat, tickMonkeykingBoat } from './jukung-model.mjs?v=562a2fee';
+import { makeRacingJukung, tickRacingJukung } from './jukung-racing.mjs?v=562a2fee';
+import { JUKUNG_SPEC } from '../sim/jukung-spec.mjs?v=562a2fee';
+import { BayView } from './bay-view.mjs?v=562a2fee';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
@@ -65,6 +66,7 @@ export class Stage {
     this.sea = new Sea(r, this.scene, this.sky, { seg: 128, radius: 300, fade: [120, 290] });
     this.post = new Post(r, makeNoiseTexture({ seed: 31, terms: 36, fmin: 2, fmax: 20, slope: 0.8, power: 1.2 }));
     this.spray = new Spray(this.scene, { n: 1600 });
+    this.lighter = new Lighter(r, this.scene, (low) => this.sea.setQuality({ nmap: true, foam: (low ? TIERS.low : this.tier).foam }));   // the lighter tier's graphics programs, made ahead of time
     this.hemi = new THREE.HemisphereLight(0xbcd8ff, 0x0b2a3a, 1); this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffffff, 2); this.scene.add(this.sun); this.scene.add(this.sun.target);
     this.scene.fog = new THREE.FogExp2(0xffffff, 0.002);
@@ -590,7 +592,8 @@ export class Stage {
     if (Math.abs(cam.fov - S.fov) > 0.05) { cam.fov = S.fov; cam.updateProjectionMatrix(); }
   }
   render() {
-    const info = this.renderer.info; info.reset();
+    const info = this.renderer.info; if (!this.renderer.xr.isPresenting) this.lighter.frame();
+    info.reset();
     if (this.renderer.xr.isPresenting) { this.renderer.setRenderTarget(null); this.renderer.render(this.scene, this.camera); }   // the headset: both eyes, drawn straight
     else this.post.render(this.scene, this.camera);
     this.stats.calls = info.render.calls; this.stats.triangles = info.render.triangles;

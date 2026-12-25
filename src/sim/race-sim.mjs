@@ -8,10 +8,10 @@
 // own driver; two-way contact; a boost the driver controls; landings judged by steering; drafting; places; no per-step garbage.
 // World: metres; x and z on the water, y up. Heading h: forward f = (-sin h, cos h), right r = (-cos h, -sin h). Positive steer,
 // positive h and positive lateral offsets all mean right. Tests: tests/race-sim.test.mjs.
-import * as W from './waves.mjs?v=25ecfe4b';
-import { wrapA, wrapS, projectInto, pointInto, lineOffAt, speedProfile } from './courses.mjs?v=25ecfe4b';
-import { JUKUNG_SPEC, JUKUNG_PHYSICS } from './jukung-spec.mjs?v=25ecfe4b';
-import { makeSailingState, advanceSailing } from './sailing.mjs?v=25ecfe4b';
+import * as W from './waves.mjs?v=562a2fee';
+import { wrapA, wrapS, projectInto, pointInto, lineOffAt, speedProfile } from './courses.mjs?v=562a2fee';
+import { JUKUNG_SPEC, JUKUNG_PHYSICS } from './jukung-spec.mjs?v=562a2fee';
+import { makeSailingState, advanceSailing } from './sailing.mjs?v=562a2fee';
 
 export const DT = 1 / 120;                 // physics step, s
 export const COUNTDOWN_S = 3;
