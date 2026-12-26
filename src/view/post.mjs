@@ -83,6 +83,11 @@ export class Post {
   setQuality({ enabled = true, msaa = 0, first = 4 } = {}) { this.enabled = enabled && this.hdr; if (msaa !== this.msaa || first !== this.first) { this.msaa = msaa; this.first = first; this.build(); } }
   setSize(w, h) { if (w !== this.w || h !== this.h) { this.w = w; this.h = h; this.build(); } }
   setScale(s) { if (Math.abs(s - this.scale) > 1e-3) { this.scale = s; this.build(); } }
+  sceneTarget(w, h) { return new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: true, samples: this.msaa, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); }
+  // for a frame that nobody sees (view/lighter.mjs): a small target of the same kind, or null where the scene goes straight to the
+  // screen on every tier; and the passes below, each with what it draws into (null: the screen)
+  small(side) { return this.hdr ? this.rtSmall || (this.rtSmall = this.sceneTarget(side, side)) : null; }
+  passes(side) { return this.hdr ? [[this.down, () => this.small(side)], [this.up, () => this.small(side)], [this.final, () => null]] : []; }
   build() {
     const sw = Math.max(2, Math.round(this.w * this.scale)), sh = Math.max(2, Math.round(this.h * this.scale));
     this.sw = sw; this.sh = sh;
@@ -90,7 +95,7 @@ export class Post {
     for (const t of this.chain) t.dispose();
     this.chain = [];
     if (!this.hdr) { this.rtScene = null; return; }
-    this.rtScene = new THREE.WebGLRenderTarget(sw, sh, { type: THREE.HalfFloatType, depthBuffer: true, samples: this.msaa, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    this.rtScene = this.sceneTarget(sw, sh);
     let div = this.first;
     for (let i = 0; i < this.levels; i++, div *= 2) this.chain.push(new THREE.WebGLRenderTarget(Math.max(2, Math.round(sw / div)), Math.max(2, Math.round(sh / div)),
       { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }));

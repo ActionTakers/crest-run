@@ -3,29 +3,29 @@
 // shows it, interpolated between the last two physics steps so the picture is smooth at any frame rate.
 // Written 2026-11-13 by the yacht project session.
 import * as THREE from 'three';
-import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, DRAGON_XR } from '../sim/boss.mjs?v=562a2fee';
-import * as W from '../sim/waves.mjs?v=562a2fee';
-import { pointInto, wrapA } from '../sim/courses.mjs?v=562a2fee';
-import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=562a2fee';
-import { Sea } from './sea.mjs?v=562a2fee';
-import { Post } from './post.mjs?v=562a2fee';
-import { Lighter } from './lighter.mjs?v=562a2fee';
-import { Wake, Spray } from './fx.mjs?v=562a2fee';
-import { loadYacht, BoatVisual } from './boats.mjs?v=562a2fee';
-import { Scenery } from './scenery.mjs?v=562a2fee';
-import { RescueView } from './rescue-view.mjs?v=562a2fee';
-import { People, crewClip, tick, JACK, CAST_H, SIT_HIP } from './people.mjs?v=562a2fee';
-import { BossView } from './boss-view.mjs?v=562a2fee';
-import { LeviathanView } from './leviathan-view.mjs?v=562a2fee';
-import { DeckView } from './deck-view.mjs?v=562a2fee';
-import { FLEET } from './fleet.mjs?v=562a2fee';
-import { Dash } from './dash.mjs?v=562a2fee';
-import { shakePose, DEFAULT_FEEDBACK_SETTINGS } from '../ui/feedback.mjs?v=562a2fee';
-import { makeJukung, makeLookout, tickJukung, tickLookout } from './jukung.mjs?v=562a2fee';
-import { loadMonkeykingBoat, bindMonkeykingBoat, tickMonkeykingBoat } from './jukung-model.mjs?v=562a2fee';
-import { makeRacingJukung, tickRacingJukung } from './jukung-racing.mjs?v=562a2fee';
-import { JUKUNG_SPEC } from '../sim/jukung-spec.mjs?v=562a2fee';
-import { BayView } from './bay-view.mjs?v=562a2fee';
+import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, DRAGON_XR } from '../sim/boss.mjs?v=6fe5086e';
+import * as W from '../sim/waves.mjs?v=6fe5086e';
+import { pointInto, wrapA } from '../sim/courses.mjs?v=6fe5086e';
+import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=6fe5086e';
+import { Sea } from './sea.mjs?v=6fe5086e';
+import { Post } from './post.mjs?v=6fe5086e';
+import { Lighter, CORNER } from './lighter.mjs?v=6fe5086e';
+import { Wake, Spray } from './fx.mjs?v=6fe5086e';
+import { loadYacht, BoatVisual } from './boats.mjs?v=6fe5086e';
+import { Scenery } from './scenery.mjs?v=6fe5086e';
+import { RescueView } from './rescue-view.mjs?v=6fe5086e';
+import { People, crewClip, tick, JACK, CAST_H, SIT_HIP } from './people.mjs?v=6fe5086e';
+import { BossView } from './boss-view.mjs?v=6fe5086e';
+import { LeviathanView } from './leviathan-view.mjs?v=6fe5086e';
+import { DeckView } from './deck-view.mjs?v=6fe5086e';
+import { FLEET } from './fleet.mjs?v=6fe5086e';
+import { Dash } from './dash.mjs?v=6fe5086e';
+import { shakePose, DEFAULT_FEEDBACK_SETTINGS } from '../ui/feedback.mjs?v=6fe5086e';
+import { makeJukung, makeLookout, tickJukung, tickLookout } from './jukung.mjs?v=6fe5086e';
+import { loadMonkeykingBoat, bindMonkeykingBoat, tickMonkeykingBoat } from './jukung-model.mjs?v=6fe5086e';
+import { makeRacingJukung, tickRacingJukung } from './jukung-racing.mjs?v=6fe5086e';
+import { JUKUNG_SPEC } from '../sim/jukung-spec.mjs?v=6fe5086e';
+import { BayView } from './bay-view.mjs?v=6fe5086e';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
@@ -67,6 +67,7 @@ export class Stage {
     this.post = new Post(r, makeNoiseTexture({ seed: 31, terms: 36, fmin: 2, fmax: 20, slope: 0.8, power: 1.2 }));
     this.spray = new Spray(this.scene, { n: 1600 });
     this.lighter = new Lighter(r, this.scene, (low) => this.sea.setQuality({ nmap: true, foam: (low ? TIERS.low : this.tier).foam }));   // the lighter tier's graphics programs, made ahead of time
+    this.fuller = new Lighter(r, this.scene, (own) => this.sea.setQuality({ nmap: true, foam: (own ? TIERS.mid : this.tier).foam }), { into: () => this.post.small(CORNER), passes: this.post.passes(CORNER) });   // on the lighter tier: those of the game's own
     this.hemi = new THREE.HemisphereLight(0xbcd8ff, 0x0b2a3a, 1); this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffffff, 2); this.scene.add(this.sun); this.scene.add(this.sun.target);
     this.scene.fog = new THREE.FogExp2(0xffffff, 0.002);
@@ -86,7 +87,7 @@ export class Stage {
     this.fx = { flash: 0, flashCol: [1, 1, 1], bloomPulse: 0, speed: 0, blur: 0 };
     this.time = 0; this.focus = 0; this.lookAt = null;   // lookAt: the bearing the jukung's lookout points at (radians from the bow), or null
     this.jack = null; this.jackAt = null; this.jackId = null;   // Little Captain Jack of the voyages and where he is ('bow', 'boat', 'beach'): setJack
-    this._v = new THREE.Vector3(); this._o = [0, 0, 0];
+    this._v = new THREE.Vector3(); this._o = [0, 0, 0]; this._stood = new THREE.Matrix4(); this._go = new THREE.Matrix4();
     this.stats = { calls: 0, triangles: 0 };
   }
   async load(base = './assets/', { bay = false, variant } = {}) {
@@ -194,7 +195,7 @@ export class Stage {
     this.xrInput.fire = false; this.xrInput.flare = false; this.xrRig.add(this.dash.mesh);
     this.dashHome = { x: 0, y: 1.02, z: -0.72 };
     this.dash.mesh.position.set(this.dashHome.x, this.dashHome.y, this.dashHome.z); this.dash.mesh.rotation.set(-0.7, 0, 0); this.dash.mesh.scale.setScalar(1.5);
-    this.xr = true; this.xrBase = null; return r.xr.setSession(session).then(() => { this.xrBase = r.xr.getReferenceSpace(); });
+    this.xr = true; this.xrBase = null; return r.xr.setSession(session).then(() => { this.xrBase = r.xr.getReferenceSpace(); this._stood.identity(); });
   }
   setXrCue(text, ms = 2200) {
     const line = String(text || '');
@@ -235,6 +236,13 @@ export class Stage {
     const base = this.xrBase, R = this.xrRig; if (!base || typeof XRRigidTransform === 'undefined') return;
     const th = R.rotation.y, c = Math.cos(th), s = Math.sin(th), vx = -R.position.x, vy = -R.position.y, vz = -R.position.z;
     this.renderer.xr.setReferenceSpace(base.getOffsetReferenceSpace(new XRRigidTransform({ x: vx * c - vz * s, y: vy, z: vx * s + vz * c, w: 1 }, { x: 0, y: Math.sin(-th / 2), z: 0, w: Math.cos(-th / 2) })));
+    // That floor counts from the next frame on: three.js had read the eyes and the hands of this one before the boat was moved. So they
+    // are carried along with the rig here. Until build 0.19.6 the player trailed behind the boat by its way in one frame, and with
+    // every longer frame the deck jumped ahead. (_stood: where the rig stood when the floor was last moved.)
+    const xr = this.renderer.xr, eyes = xr.getCamera(), go = this._go.copy(R.matrixWorld).multiply(this._stood.invert());
+    const carry = (o) => { o.matrix.premultiply(go); o.matrix.decompose(o.position, o.quaternion, o.scale); o.matrixWorldNeedsUpdate = true; };
+    carry(eyes); eyes.cameras.forEach(carry); this.xrHands.forEach(carry); this._stood.copy(R.matrixWorld);
+    xr.updateCamera(this.camera);                          // the sea, the sky and the marks at the edge of the lens read its place in this same frame
   }
   // where the aiming hand points, as the gun's yaw from the bow and its pitch (sim/deck.mjs), for a boat heading h; null: no hand yet
   xrAim(h, out = {}) {
@@ -592,7 +600,7 @@ export class Stage {
     if (Math.abs(cam.fov - S.fov) > 0.05) { cam.fov = S.fov; cam.updateProjectionMatrix(); }
   }
   render() {
-    const info = this.renderer.info; if (!this.renderer.xr.isPresenting) this.lighter.frame();
+    const info = this.renderer.info; if (!this.renderer.xr.isPresenting) { this.lighter.frame(); this.fuller.frame(); }
     info.reset();
     if (this.renderer.xr.isPresenting) { this.renderer.setRenderTarget(null); this.renderer.render(this.scene, this.camera); }   // the headset: both eyes, drawn straight
     else this.post.render(this.scene, this.camera);
