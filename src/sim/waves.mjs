@@ -74,7 +74,7 @@ export const heightAt = (waves, x, z, t, iters = 4) => surfaceAt(waves, x, z, t,
 // tests/waves.test.mjs.
 export function heightFast(waves, x, z, t, iters = 3) {
   const n = waves.length; if (!n) return 0;
-  let x0 = x, z0 = z, y = 0;
+  let x0 = +x, z0 = +z, y = 0;   // the + tells the browser's compiler that these are numbers: without it the rounds below made about ten new number objects per call
   for (let it = 0; ; it++) {
     let px = x0, pz = z0, Tx = 1, Tz = 0, Bx = 0, Bz = 1; y = 0;
     for (let i = 0; i < n; i++) {

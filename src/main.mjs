@@ -47,35 +47,35 @@
 // on the beach with nine lesson leaves a voyage; a Voyage tab in the menu; a film camera that travels with the boat.
 // 0.7.0 (the same day): each boat handles its own way (sim/boat-stats.mjs), a display inside the cockpit for the view from the
 // helm (view/dash.mjs), a fifth boat (the red catamaran without its lettering), and a ghost that remembers its boat.
-import { Stage, CAMS } from './view/stage.mjs?v=6fe5086e';
-import { LIVERIES, LIVERY_KEYS } from './view/boats.mjs?v=6fe5086e';
-import { OWNER, KING, JACK, crewFor } from './view/people.mjs?v=6fe5086e';
-import { WORLDS } from './view/sky.mjs?v=6fe5086e';
-import { getCourse, COURSE_DEFS, COURSE_KEYS, pointInto, wrapA, wrapS } from './sim/courses.mjs?v=6fe5086e';
-import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encodeInputs, decodeInputs } from './sim/race-sim.mjs?v=6fe5086e';
-import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=6fe5086e';
-import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown } from './sim/boss.mjs?v=6fe5086e';
-import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=6fe5086e';
-import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep, thumbstickX } from './sim/deck.mjs?v=6fe5086e';
-import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=6fe5086e';
-import { makeVoyage, bayCourse, voyageSettings, voyageChoices, VOYAGES, VOYAGES_READY as VOYAGE_KEYS } from './sim/voyages.mjs?v=6fe5086e';
+import { Stage, CAMS } from './view/stage.mjs?v=558f97a2';
+import { LIVERIES, LIVERY_KEYS } from './view/boats.mjs?v=558f97a2';
+import { OWNER, KING, JACK, crewFor } from './view/people.mjs?v=558f97a2';
+import { WORLDS } from './view/sky.mjs?v=558f97a2';
+import { getCourse, COURSE_DEFS, COURSE_KEYS, pointInto, wrapA, wrapS } from './sim/courses.mjs?v=558f97a2';
+import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encodeInputs, decodeInputs } from './sim/race-sim.mjs?v=558f97a2';
+import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=558f97a2';
+import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown } from './sim/boss.mjs?v=558f97a2';
+import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=558f97a2';
+import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep, thumbstickX } from './sim/deck.mjs?v=558f97a2';
+import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=558f97a2';
+import { makeVoyage, bayCourse, voyageSettings, voyageChoices, VOYAGES, VOYAGES_READY as VOYAGE_KEYS } from './sim/voyages.mjs?v=558f97a2';
 const VOYAGES_READY_ALL = VOYAGE_KEYS;
-import { FLEET, FLEET_KEYS, rivalBoats } from './view/fleet.mjs?v=6fe5086e';
-import { BOAT_STATS, boatTweak } from './sim/boat-stats.mjs?v=6fe5086e';
-import { Governor, RefreshWatch, measureRefresh } from './sim/governor.mjs?v=6fe5086e';
-import * as PR from './sim/progress.mjs?v=6fe5086e';
-import { Controls } from './ui/controls.mjs?v=6fe5086e';
-import { Sound } from './ui/sound.mjs?v=6fe5086e';
-import * as PF from './ui/platform.mjs?v=6fe5086e';
-import { createFeedback, showEdge } from './ui/feedback.mjs?v=6fe5086e';
-import { deckHapticName, deckEdge, deckDirection } from './ui/crest-feedback.mjs?v=6fe5086e';
+import { FLEET, FLEET_KEYS, rivalBoats } from './view/fleet.mjs?v=558f97a2';
+import { BOAT_STATS, boatTweak } from './sim/boat-stats.mjs?v=558f97a2';
+import { Governor, RefreshWatch, measureRefresh } from './sim/governor.mjs?v=558f97a2';
+import * as PR from './sim/progress.mjs?v=558f97a2';
+import { Controls } from './ui/controls.mjs?v=558f97a2';
+import { Sound } from './ui/sound.mjs?v=558f97a2';
+import * as PF from './ui/platform.mjs?v=558f97a2';
+import { createFeedback, showEdge } from './ui/feedback.mjs?v=558f97a2';
+import { deckHapticName, deckEdge, deckDirection } from './ui/crest-feedback.mjs?v=558f97a2';
 // 0.18.1 (2026-12-11, the yacht project session, on the owner's word of that day): seven repairs of what the smoke test found on
 // 0.18.0. The course screen's foot is three rows, so the course cards keep their height and RACE stays on the screen of a small
 // phone; beside the yacht's colours the button that steps through the boats of the fleet is back; the settings stand on two
 // pages that each fit without scrolling; the result panel and the clock keep their own line height (css/game.css); the model
 // jukung carries the round monkey as its lookout on a voyage (view/stage.mjs, view/jukung.mjs).
-import { BAY_SAVE_KEY, BAY_JOURNEYS, makeBaySave, bayProgress } from './ui/bay-flow.mjs?v=6fe5086e';
-import { makeSailingLesson, advanceSailingLesson } from './sim/sailing-lesson.mjs?v=6fe5086e';
+import { BAY_SAVE_KEY, BAY_JOURNEYS, makeBaySave, bayProgress } from './ui/bay-flow.mjs?v=558f97a2';
+import { makeSailingLesson, advanceSailingLesson } from './sim/sailing-lesson.mjs?v=558f97a2';
 
 // 0.19.1 (2026-12-12, the yacht project session, on the owner's word of that day): build 0.19.0 of the public line (the first boss
 // as a swimming boss, the calmer swell for the headset, the headset entry of that fight and its guard) together with the repairs
@@ -91,7 +91,13 @@ import { makeSailingLesson, advanceSailingLesson } from './sim/sailing-lesson.mj
 // 0.19.6 (2026-12-25, the yacht project session, on the owner's word of that day): a level that starts in the lighter tier makes the
 // graphics programs of the game's own tier ready in the same way, so that the way back up no longer holds the picture up either; and
 // in the headset the player's eyes and hands stand on the boat of the same frame, not of the one before (view/stage.mjs, xrSpace).
-export const VERSION = 'crest-run 0.19.6', BUILD = '2026-12-25 #6fe5086e';
+// 0.19.7 (2026-12-26, the yacht project session, on the owner's word of that day): in the headset the picture is drawn into the headset's own
+// surface; since build 0.12.0 it went into the canvas of the page, which a headset does not show. And along the first boss the view in the
+// headset turns no faster than the helm can turn the yacht (sim/boss.mjs, calmXrHeading). And what a level has not shown yet goes to the
+// graphics card while the level starts, not in the frame in which it comes into the picture (view/sooner.mjs).
+// 0.19.8 (2026-12-28, the cloud session, on the owner's word of that day): build 0.19.7 with the lighter pictures of branch claude-lighter-pictures: the panel
+// in the cockpit goes to the graphics card only when its text changed, see-through things with two sides are drawn once, and the rules warm up while the game loads.
+export const VERSION = 'crest-run 0.19.8', BUILD = '2026-12-28 #558f97a2';
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const BAY_GAME = document.body.dataset.game === 'bay';
@@ -207,6 +213,20 @@ function startDemo(courseKey = G.sel.course) {
   stage.setSkippers([]); stage.setRescue(null); stage.setBoss(null); stage.setLevi(null); stage.setVoyage(null); stage.setGhost(null); stage.setRace(race, [G.sel.livery, ...LIVERY_KEYS.filter((k) => k !== G.sel.livery)].slice(0, 4).reverse(), 3); stage.setBoats(['yacht', 'yacht', 'yacht', G.sel.boat]);
   stage.setCameraMode('orbit');
   for (let i = 0; i < Math.round(5 / DT); i++) { race.step(0, 0, 0); race.events.length = 0; }   // past the countdown: boats already moving
+}
+
+// The rules warm up while the models load. A browser compiles a function for the cases it has met: the first jump, boost or landing
+// of a race sent the rules back to a slow form that makes a new number object for every sum, and the first half minute of a race
+// made about six times the short-lived memory of the rest. So half a minute of a race that nobody sees runs here, a few thousandths
+// of a second at a time. It stops at the first picture of the game: with that the rate of the display is measured (endProbe), which
+// decides how fine the picture is, and nothing else may keep the processor busy then. No other race knows of it.
+function warmRules(courseKey) {
+  const c = getCourse(courseKey), race = new Race({ ...defaultSettings(c, { rivals: 3 }), player: -1 }, c); let left = Math.round(30 / DT);
+  const some = () => {
+    for (const end = performance.now() + 4; left > 0 && performance.now() < end; left--) { race.step(0, 0, 0); race.events.length = 0; }
+    if (left > 0 && !G.frames) setTimeout(some, 8);
+  };
+  some();
 }
 
 // The dedicated bay entry keeps its own harbour, journal and route through the
@@ -1669,9 +1689,10 @@ function simulate(dt) {
     if (run.mode !== 'sailing' && (G.resultsAt !== null && (performance.now() >= G.resultsAt || race.done) || race.done)) { endRace(); return; }
     paintHud(race, run, dt);
     // the display inside the cockpit shows what the flat display shows (view/dash.mjs; drawn only in the view from the helm)
-    stage.dash.set({ speed: E.kmh ? E.kmh.textContent : $('h-kmh').textContent, unit: settings().units === 'kn' ? 'kn' : 'km/h', boost: me.boostE / BOOST.max, place: E.place.textContent + $('h-of').textContent });
+    // (one of the two per picture: set one after the other, the panel changed twice in every picture and went to the graphics card each time)
+    if (!(G.rescue && G.rescue.kind === 'deck')) stage.dash.set({ speed: E.kmh ? E.kmh.textContent : $('h-kmh').textContent, unit: settings().units === 'kn' ? 'kn' : 'km/h', boost: me.boostE / BOOST.max, place: E.place.textContent + $('h-of').textContent });
     // on the deck the panel shows the magazine, the hull, the flares and the helicopter's armour (in a headset it is the only display)
-    if (G.rescue && G.rescue.kind === 'deck') { const snap = deckHudSnapshot(G.rescue); stage.dash.set({ speed: snap.reloading ? '...' : String(snap.ammoCount), unit: G.rescue.over ? (G.rescue.won ? 'won' : 'lost') : 'ammo', boost: snap.armourRatio, place: snap.hull.replace(/^HULL /, '') }); }
+    else { const snap = deckHudSnapshot(G.rescue); stage.dash.set({ speed: snap.reloading ? '...' : String(snap.ammoCount), unit: G.rescue.over ? (G.rescue.won ? 'won' : 'lost') : 'ammo', boost: snap.armourRatio, place: snap.hull.replace(/^HULL /, '') }); }
     sound.frame({ speed: run.mode === 'sailing' ? me.u / 6 : me.u / me.P.top, boost: me.boostLv, air: me.air, active: !me.finished,
       sailing: run.mode === 'sailing', wind: me.sailing ? me.sailing.aws : 0 });
   } else if (G.mode === 'demo' || G.mode === 'after') {
@@ -1720,7 +1741,7 @@ function frame(ts, xrFrame) {   // in the headset the renderer passes the XRFram
     const w = watch.feed(d);
     if (w === 'probe') reprobe();                                                           // steadily slower: Low Power Mode, or an overloaded phone? Measure.
     else if (w) { G.refresh = { interval: w.interval, snapped: true, n: 0 }; G.probes++; gov.setInterval(w.interval); watch.setInterval(w.interval); }   // faster frames than the interval: a faster display
-    else if (gov.frame(d)) applyGov();
+    else if (!stage.preparing && gov.frame(d)) applyGov();                                  // a late frame while a level is still being made ready says nothing about the load of the picture
   }
   if (G.run && G.mode === 'race' && !G.paused && G.refresh) { const r = G.run; r.frames++; r.sumMs += d; if (d > r.worst) r.worst = d; if (Math.round(d / G.refresh.interval) > 1) r.late++; }
   if (G.screen === 'cal') stepCal(performance.now());
@@ -1746,6 +1767,7 @@ function frame(ts, xrFrame) {   // in the headset the renderer passes the XRFram
     const every = still ? 6 : G.mode !== 'race' && !G.film && performance.now() - G.inputAt > IDLE_MS ? 2 : 1;
     if (XR.on || G.dirty || G.frames % every === 0) {    // a headset needs every frame
       const may = gov.auto && !!G.refresh && !G.film && !XR.on, low = stage.tierKey === 'low'; stage.lighter.on = may && !low; stage.fuller.on = may && low;   // only while the governor may change the tier: down, or back up (view/lighter.mjs)
+      stage.sooner.on = !!G.refresh && !G.film;   // with a fixed quality and in the headset too (view/sooner.mjs)
       stage.render(); G.dirty = false; G.draws++;
       if (XR.on && !XR.drawn && xrFrame) { XR.drawn = G.draws; xrMark('first drawn frame', 'calls ' + stage.stats.calls + ' tris ' + stage.stats.triangles); }
     }
@@ -1905,6 +1927,7 @@ try {
   wire(); applySettings(); size();
   $('boot-bar').style.width = '30%';
   stage.jukungVariant = boatParam === 'mk' || boatParam === 'c' ? 'mk' : 'sun';
+  if (!G.film) warmRules(G.sel.course);
   const loaded = await stage.load(new URL('./assets/', document.baseURI).href, { bay: BAY_GAME }); G.loaded = loaded;
   $('boot-bar').style.width = '100%';
   stage.setTier('low'); stage.setScale(0.5);              // light and small while the screen's frame rate is measured

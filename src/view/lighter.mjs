@@ -14,12 +14,14 @@
 // game that starts there has never drawn the passes of the picture pipeline (view/post.mjs) either. Its hidden frame of the scene
 // goes into a small picture target that is never shown; the pipeline's last pass goes into the corner of the screen.
 // Off (main.mjs) when the governor cannot change the tier: with a fixed quality setting, in film mode and in the headset.
+// Both look at what is shown. What is hidden is made ready by view/sooner.mjs (since build 0.19.7), for the same two tiers.
 // Tests: tests/lighter.test.mjs, tools/smoke.mjs (parts c and n). Written 2026-12-25 by the yacht project session.
 import * as THREE from 'three';
 
 export const CORNER = 16;     // the side of the hidden frame, points
 const ALL = 1e5;              // metres: its camera has the whole scene in view, also what lies behind the player
-const there = (p) => p.program === undefined || p.isReady();   // made, or gone again with the material that wanted it
+export const there = (p) => p.program === undefined || p.isReady();   // made, or gone again with the material that wanted it
+export const everywhere = () => new THREE.OrthographicCamera(-ALL, ALL, ALL, -ALL, -ALL, ALL);
 
 export class Lighter {
   // form(on): puts the scene into the form in which the other tier draws it (true), and back (false). into(): the small target for
@@ -32,7 +34,7 @@ export class Lighter {
     this.on = false;
     this.known = new WeakMap();                       // object -> the material it was asked for with
     this.fresh = []; this.bag = new THREE.Group();    // the new objects; compile() gets them as children of a group they do not hang in
-    this.camera = new THREE.OrthographicCamera(-ALL, ALL, ALL, -ALL, -ALL, ALL);
+    this.camera = everywhere();
     this.tick = 0; this.count = 0; this.tries = 0;    // the looks: frames since the last one, new objects seen then, looks in a row that saw another number
     this.waiting = []; this.waited = 0; this.due = false;   // programs on their way, frames waited for them, and whether a hidden frame is due
     this.asked = 0; this.made = 0; this.drawn = 0;    // objects asked for, programs made, hidden frames drawn: told to the tests
@@ -41,8 +43,9 @@ export class Lighter {
   }
   // the shown objects that were not asked for yet (or have another material since)
   look() { this.fresh.length = 0; this.scene.traverseVisible(this._see); for (const [o] of this.passes) this._see(o); return this.fresh; }
+  get busy() { return this.due || this.waiting.length > 0; }
   // nothing new in the picture and nothing on its way: the tests wait for this
-  get quiet() { return !this.waiting.length && !this.due && !this.look().length; }
+  get quiet() { return !this.busy && !this.look().length; }
   // once for every drawn frame, before the frame itself
   frame() {
     if (!this.on) return;

@@ -4,12 +4,12 @@
 // code except the palms (the scenery kit). The land lies toward low z (toward the mountain), the sea toward high z.
 // Written 2026-11-16 by the yacht project session (plan steps B0 to B2, PLAN-MONKEYKING.md).
 import * as THREE from 'three';
-import * as W from '../sim/waves.mjs?v=6fe5086e';
-import { BAY, RULES, P as ST } from '../sim/voyage.mjs?v=6fe5086e';
-import { WIND, B as BT } from '../sim/voyage2.mjs?v=6fe5086e';
-import { NIGHT, CHAIN, Q as WHO } from '../sim/voyage3.mjs?v=6fe5086e';
-import { Parts, at, bar, COL, makeJukung, HULL } from './jukung.mjs?v=6fe5086e';
-import { crewClip, tick, SIT_HIP } from './people.mjs?v=6fe5086e';
+import * as W from '../sim/waves.mjs?v=558f97a2';
+import { BAY, RULES, P as ST } from '../sim/voyage.mjs?v=558f97a2';
+import { WIND, B as BT } from '../sim/voyage2.mjs?v=558f97a2';
+import { NIGHT, CHAIN, Q as WHO } from '../sim/voyage3.mjs?v=558f97a2';
+import { Parts, at, bar, COL, makeJukung, HULL } from './jukung.mjs?v=558f97a2';
+import { crewClip, tick, SIT_HIP } from './people.mjs?v=558f97a2';
 
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), E = new THREE.Euler(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 function mulberry(seed) { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -122,25 +122,25 @@ export class BayView {
     patch(pl.turtle.x + 14, pl.turtle.z + 4, 30, 9, 0x0c2a3c, 0.28, -0.9);
     this.under = under;
     // the current: ripples that run from the garden toward the corner and on
-    this.ripple = flat(new THREE.InstancedMesh(new THREE.PlaneGeometry(5.5, 0.32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }), 18)); this.ripple.renderOrder = 3; G.add(this.ripple);
+    this.ripple = flat(new THREE.InstancedMesh(new THREE.PlaneGeometry(5.5, 0.32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }), 18)); this.ripple.renderOrder = 3; G.add(this.ripple);
     // the guests
     this.guests = flat(guestGeometry().mesh(std, 'bay-guest')); const gg = this.guests.geometry; G.remove(this.guests);
     this.guests = flat(new THREE.InstancedMesh(gg, std, 16)); G.add(this.guests);
     // the net and its turtle, and the birds over them
-    this.net = flat(new THREE.Mesh(new THREE.CircleGeometry(5.2, 28), new THREE.MeshBasicMaterial({ map: netTexture(), transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }))); this.net.rotation.x = -Math.PI / 2; this.net.renderOrder = 3; G.add(this.net);
+    this.net = flat(new THREE.Mesh(new THREE.CircleGeometry(5.2, 28), new THREE.MeshBasicMaterial({ map: netTexture(), transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }))); this.net.rotation.x = -Math.PI / 2; this.net.renderOrder = 3; G.add(this.net);
     this.floats = flat(new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshStandardMaterial({ color: VEST, roughness: 0.5 }), 8)); G.add(this.floats);
     this.turtle = flat(turtleGeometry().mesh(std, 'bay-turtle')); G.add(this.turtle);
     const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.25, -0.9, 0.22, -0.15, -0.1, 0, -0.1, 0, 0, 0.25, 0.1, 0, -0.1, 0.9, 0.22, -0.15], 3));
     this.birds = flat(new THREE.InstancedMesh(bg, new THREE.MeshBasicMaterial({ color: 0x1c1c22, side: THREE.DoubleSide }), 7)); G.add(this.birds);
-    this.ring = flat(new THREE.Mesh(new THREE.RingGeometry(RULES.net.freeR - 0.5, RULES.net.freeR, 44), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide }))); this.ring.rotation.x = -Math.PI / 2; this.ring.renderOrder = 3; G.add(this.ring);
-    this.beachRing = flat(new THREE.Mesh(new THREE.PlaneGeometry(BAY.beach.w, 1.2), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }))); this.beachRing.rotation.x = -Math.PI / 2; this.beachRing.position.set(BAY.beach.x, 0.1, BAY.shoreZ + BAY.beach.deep); this.beachRing.renderOrder = 3; G.add(this.beachRing);
+    this.ring = flat(new THREE.Mesh(new THREE.RingGeometry(RULES.net.freeR - 0.5, RULES.net.freeR, 44), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }))); this.ring.rotation.x = -Math.PI / 2; this.ring.renderOrder = 3; G.add(this.ring);
+    this.beachRing = flat(new THREE.Mesh(new THREE.PlaneGeometry(BAY.beach.w, 1.2), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }))); this.beachRing.rotation.x = -Math.PI / 2; this.beachRing.position.set(BAY.beach.x, 0.1, BAY.shoreZ + BAY.beach.deep); this.beachRing.renderOrder = 3; G.add(this.beachRing);
     this.turtleAway = 0;
     // the other boats of a voyage (the second: Captain Jack and three of the fleet): each a jukung in its own colour with a fisher at the helm
     const TRIM = [0x1f8a5a, 0x2a62c9, 0xe0a020, 0xd9622b], SHIRT = [0x2f6f5a, 0x35557f, 0x7f6a35, 0x7f4a35];
     this.others = TRIM.map((trim, k) => { const o = makeJukung({ lookout: false, trim }).template; o.visible = false; const f = flat(fisherGeometry(SHIRT[k]).mesh(std, 'bay-fisher')); f.position.set(0, 0.0, HULL.seatZ); o.children[0].add(f); o.traverse((m) => { m.frustumCulled = false; }); G.add(o); return o; });
     this.rope = flat(new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 1), new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 1 }))); this.rope.visible = false; G.add(this.rope);
     const gt = gustTexture();
-    this.gusts = [0, 1, 2, 3, 4, 5].map(() => { const m = flat(new THREE.Mesh(new THREE.PlaneGeometry(1100, WIND.gust.w), new THREE.MeshBasicMaterial({ map: gt, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }))); m.rotation.set(-Math.PI / 2, Math.atan2(WIND.dir.x, WIND.dir.z) + Math.PI / 2, 0, 'YXZ'); m.renderOrder = 3; m.visible = false; G.add(m); return m; });
+    this.gusts = [0, 1, 2, 3, 4, 5].map(() => { const m = flat(new THREE.Mesh(new THREE.PlaneGeometry(1100, WIND.gust.w), new THREE.MeshBasicMaterial({ map: gt, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }))); m.rotation.set(-Math.PI / 2, Math.atan2(WIND.dir.x, WIND.dir.z) + Math.PI / 2, 0, 'YXZ'); m.renderOrder = 3; m.visible = false; G.add(m); return m; });
     // the third voyage: the overdue boat (a bigger hull, its sail down), and lamps: small bright lights that the picture's glow picks up
     const big = makeJukung({ lookout: false, trim: 0x8a8f96 }).template; big.scale.setScalar(1.4); const sl = big.getObjectByName('jk-sail'); if (sl) sl.visible = false; big.visible = false; big.traverse((m) => { m.frustumCulled = false; }); G.add(big); this.overdue = big;
     this.lamps = flat(new THREE.InstancedMesh(new THREE.SphereGeometry(0.34, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 4.6, 1.7), fog: false }), 20)); this.lamps.visible = false; G.add(this.lamps);
@@ -161,7 +161,7 @@ export class BayView {
       this.rain = flat(new THREE.LineSegments(rg, new THREE.ShaderMaterial({ uniforms: this.rainU, transparent: true, depthWrite: false,
         vertexShader: 'attribute float aSeed; uniform float uTime; uniform vec3 uCam; uniform vec2 uWind; void main() { vec3 p = position; float fall = mod(uTime * (24.0 + 9.0 * aSeed) + aSeed * 34.0, 34.0); p.y = mod(position.y - fall + 34.0, 34.0) - 4.0; p.xz += uWind * fall * 0.45; p.xz = mod(p.xz + 45.0, 90.0) - 45.0; p += vec3(uCam.x, 0.0, uCam.z); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }',
         fragmentShader: 'uniform float uAmt; void main() { gl_FragColor = vec4(0.82, 0.88, 0.95, 0.34 * uAmt); }' }))); this.rain.visible = false; this.rain.renderOrder = 12; G.add(this.rain); }
-    this.ground = flat(new THREE.Mesh(new THREE.RingGeometry(WIND.ground.r - 0.8, WIND.ground.r, 56), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide }))); this.ground.rotation.x = -Math.PI / 2; this.ground.position.set(WIND.ground.x, 0.08, WIND.ground.z); this.ground.renderOrder = 3; this.ground.visible = false; G.add(this.ground);
+    this.ground = flat(new THREE.Mesh(new THREE.RingGeometry(WIND.ground.r - 0.8, WIND.ground.r, 56), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }))); this.ground.rotation.x = -Math.PI / 2; this.ground.position.set(WIND.ground.x, 0.08, WIND.ground.z); this.ground.renderOrder = 3; this.ground.visible = false; G.add(this.ground);
   }
   // the volcano stands in the haze: between the sky's two colours, a little darker, warmed by a low sun
   setWorld(w) {

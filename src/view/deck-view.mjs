@@ -9,13 +9,13 @@
 // eyes sit above the mast, the stagger bar clears the rotor, chips rise off the hull); the great moment is the leap (T25). NOT_ASSESSED on a phone or in a headset.
 // Written 2026-11-17 by the yacht project session.
 import * as THREE from 'three';
-import * as W from '../sim/waves.mjs?v=6fe5086e';
-import { HAWK, DECK, aimDir, laneCentre } from '../sim/deck.mjs?v=6fe5086e';
-import { dragonXrRigPose, dampedRideY } from '../sim/boss.mjs?v=6fe5086e';
-import { deckRange, damageChip, laneLook, passCountdown, threatEdge, impactRing, HULL_NEUTRAL, HULL_NEUTRAL_DARK, DECK_EYE, STAGGER_LIFT, chipWorldScale } from '../ui/deck-hud.mjs?v=6fe5086e';
-import { scaleFlash } from '../ui/feedback.mjs?v=6fe5086e';
+import * as W from '../sim/waves.mjs?v=558f97a2';
+import { HAWK, DECK, aimDir, laneCentre } from '../sim/deck.mjs?v=558f97a2';
+import { dragonXrRigPose, dampedRideY } from '../sim/boss.mjs?v=558f97a2';
+import { deckRange, damageChip, laneLook, passCountdown, threatEdge, impactRing, HULL_NEUTRAL, HULL_NEUTRAL_DARK, DECK_EYE, STAGGER_LIFT, chipWorldScale } from '../ui/deck-hud.mjs?v=558f97a2';
+import { scaleFlash } from '../ui/feedback.mjs?v=558f97a2';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Parts, at, bar } from './jukung.mjs?v=6fe5086e';
+import { Parts, at, bar } from './jukung.mjs?v=558f97a2';
 
 const C = { hull: HULL_NEUTRAL, hullD: HULL_NEUTRAL_DARK, glass: 0x9fd6ea, metal: 0x2a2e33, steel: 0x646c74, red: 0xb3262b, grey: 0x60717e, greyD: 0x43515d, belly: 0xe8edf0, gum: 0x7a2630, tooth: 0xf5f2e8, black: 0x0c0e10 };
 // the three models: the file of each, and how long it is made along its own z (the nose, the muzzle), metres
@@ -33,6 +33,11 @@ function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 const wrapA = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 const std = (o = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2, ...o });
 const glow = (r, g, b, o = {}) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), transparent: true, depthWrite: false, ...o });
+// A see-through thing that is looked at from both sides: every face is in its shape twice, once each way round, and the material stays
+// one-sided. With a two-sided material (THREE.DoubleSide) three.js draws it twice, back and front, and works its program out again for
+// each, in every picture. The program is now the one that the flash of the gun needs too, so it is there before the first shot. Only for
+// flat shapes and for shapes that add light: there the order of the faces makes no difference to the picture.
+const twoFaces = (g) => { const i = [...g.index.array]; for (let k = 0, n = i.length; k < n; k += 3) i.push(i[k], i[k + 2], i[k + 1]); g.setIndex(i); return g; };
 // gold against the blue-grey airframe. The body is painted neutral; the rims stay gold.
 const GOLD = new THREE.Color(1.15, 0.76, 0.22);
 const FRESNEL_VS = 'varying vec3 vN; varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }';
@@ -110,10 +115,10 @@ function makeHeli() {
 // the light at its gun pod that announces a pass. top, tail: where the rotor and the tail rotor sit ([x, y, z], metres)
 function heliEffects(g, top = [0, 2.6, 0.2], tail = [0.4, 1.75, -8.4]) {
   const rotor = new THREE.Group(); rotor.name = 'hawk-rotor'; rotor.position.set(...top);
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(6.5, 28), glow(0.08, 0.09, 0.1, { opacity: 0.2, side: THREE.DoubleSide })); disc.rotation.x = -Math.PI / 2; rotor.add(disc);
+  const disc = new THREE.Mesh(twoFaces(new THREE.CircleGeometry(6.5, 28)), glow(0.08, 0.09, 0.1, { opacity: 0.2 })); disc.rotation.x = -Math.PI / 2; rotor.add(disc);
   for (const a of [0, Math.PI / 2]) { const bl = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.05, 0.34), new THREE.MeshStandardMaterial({ color: 0x15181b, roughness: 0.6 })); bl.rotation.y = a; rotor.add(bl); }
   g.add(rotor);
-  const tr = new THREE.Mesh(new THREE.CircleGeometry(1.15, 16), glow(1.15, 0.76, 0.22, { opacity: 0.78, side: THREE.DoubleSide, toneMapped: false })); tr.name = 'hawk-tail'; tr.rotation.y = Math.PI / 2; tr.position.set(...tail); g.add(tr);
+  const tr = new THREE.Mesh(twoFaces(new THREE.CircleGeometry(1.15, 16)), glow(1.15, 0.76, 0.22, { opacity: 0.78, toneMapped: false })); tr.name = 'hawk-tail'; tr.rotation.y = Math.PI / 2; tr.position.set(...tail); g.add(tr);
   tr.add(goldRim(1.28, 0.11)); tr.add(fresnelShell(1.35));
   const pl = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), glow(1.7, 1.15, 0.35, { opacity: 0.92, blending: THREE.AdditiveBlending, toneMapped: false })); pl.name = 'hawk-pod'; pl.position.set(0, -DECK.pod.down, DECK.pod.ahead); g.add(pl);
   const podRim = goldRim(1.45, 0.13); pl.add(podRim); pl.add(fresnelShell(1.7));
@@ -175,13 +180,13 @@ export class DeckView {
     this.rings = flat(new THREE.InstancedMesh(new THREE.TorusGeometry(1.9, 0.07, 5, 26), glow(3.4, 0.4, 0.25, { opacity: 0.9 }), n)); this.rings.renderOrder = 6;
     this.tracers = flat(new THREE.InstancedMesh(new THREE.BoxGeometry(0.04, 0.04, 1).translate(0, 0, 0.5), glow(5, 4, 1.6, { opacity: 0.85, blending: THREE.AdditiveBlending }), 16)); this.tr = []; for (let i = 0; i < 16; i++) this.tr.push({ t: 9, life: 0.07, a: new THREE.Vector3(), b: new THREE.Vector3(), w: 1 });
     this.sparks = flat(new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 8, 6), glow(6, 3.4, 1, { opacity: 0.9, blending: THREE.AdditiveBlending }), 10)); this.sp = []; for (let i = 0; i < 10; i++) this.sp.push({ t: 9, life: 0.14, p: new THREE.Vector3(), s: 1 });
-    this.lane = flat(new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), glow(2.1, 1.45, 0.4, { opacity: 0.62, side: THREE.DoubleSide, toneMapped: false }))); this.lane.renderOrder = 3; this.lane.visible = false;
-    this.laneEdges = [-1, 1].map((side) => { const edge = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), glow(2.4, 1.7, 0.45, { opacity: 0.72, side: THREE.DoubleSide, toneMapped: false })); edge.position.x = side * 0.54; edge.scale.set(0.09, 1, 1); edge.renderOrder = 4; edge.frustumCulled = false; this.lane.add(edge); return edge; });
+    this.lane = flat(new THREE.Mesh(twoFaces(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), glow(2.1, 1.45, 0.4, { opacity: 0.62, toneMapped: false }))); this.lane.renderOrder = 3; this.lane.visible = false;
+    this.laneEdges = [-1, 1].map((side) => { const edge = new THREE.Mesh(twoFaces(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), glow(2.4, 1.7, 0.45, { opacity: 0.72, toneMapped: false })); edge.position.x = side * 0.54; edge.scale.set(0.09, 1, 1); edge.renderOrder = 4; edge.frustumCulled = false; this.lane.add(edge); return edge; });
     // the boat's own lane: a short blue bar under the hull, so it can be told apart from the gold strafe lane
-    this.you = flat(new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), glow(0.45, 0.78, 1, { opacity: 0.8, side: THREE.DoubleSide, toneMapped: false }))); this.you.renderOrder = 5; this.you.scale.set(16, 1, 34); this.you.visible = false;
+    this.you = flat(new THREE.Mesh(twoFaces(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), glow(0.45, 0.78, 1, { opacity: 0.8, toneMapped: false }))); this.you.renderOrder = 5; this.you.scale.set(16, 1, 34); this.you.visible = false;
     this.shadow = flat(new THREE.Mesh(new THREE.CircleGeometry(1, 36).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x020a14, transparent: true, opacity: 0, depthWrite: false }))); this.shadow.renderOrder = 2; this.shadow.visible = false;
     this.waveRing = flat(new THREE.Mesh(new THREE.TorusGeometry(1, 0.03, 6, 64).rotateX(Math.PI / 2), glow(1.4, 2.6, 3.4, { opacity: 0.9 }))); this.waveRing.visible = false;
-    this.beam = flat(new THREE.Mesh(new THREE.ConeGeometry(1, 1, 18, 1, true).translate(0, -0.5, 0).rotateX(-Math.PI / 2), glow(2.2, 1.45, 0.4, { opacity: 0.12, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }))); this.beam.visible = false;
+    this.beam = flat(new THREE.Mesh(twoFaces(new THREE.ConeGeometry(1, 1, 18, 1, true).translate(0, -0.5, 0).rotateX(-Math.PI / 2)), glow(2.2, 1.45, 0.4, { opacity: 0.12, blending: THREE.AdditiveBlending }))); this.beam.visible = false;
     // stagger, in the world above the helicopter: a gold bar on a blue track, the same reading as the HUD
     this.stagBar = new THREE.Group(); this.stagBar.name = 'hawk-stagger'; this.stagBar.renderOrder = 6;
     this.stagBg = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.6), new THREE.MeshBasicMaterial({ color: 0x16304a, transparent: true, opacity: 0.92, depthWrite: false, toneMapped: false }));

@@ -1,4 +1,4 @@
-crest-run 0.19.6 (a working title), build 2026-12-25 #6fe5086e.
+crest-run 0.19.8 (a working title), build 2026-12-28 #558f97a2.
 
 three.js 0.186.1: MIT licence, see vendor/three-0.186.1/LICENSE.
 Scenery models (assets/models/kit.glb): from the Watercraft Kit, Pirate Kit and Nature Kit by Kenney (www.kenney.nl), Creative Commons Zero (CC0 1.0).

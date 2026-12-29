@@ -6,8 +6,8 @@
 // the head while it casts the Tide Wall and a wave that runs out from it when the cast is not broken. NOT_ASSESSED on a phone.
 // Written 2026-11-15 by the yacht project session. A model from the owner's own sheet can replace the body later.
 import * as THREE from 'three';
-import * as W from '../sim/waves.mjs?v=6fe5086e';
-import { LEVI, FIGHT } from '../sim/leviathan.mjs?v=6fe5086e';
+import * as W from '../sim/waves.mjs?v=558f97a2';
+import { LEVI, FIGHT } from '../sim/leviathan.mjs?v=558f97a2';
 
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ'), C = new THREE.Color(), P = {};
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -44,8 +44,8 @@ export class LeviathanView {
     this.muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 4, 1.5), transparent: true, opacity: 0.9, depthWrite: false })); this.muzzle.visible = false; G.add(this.muzzle);
     // marks on the water: a ring and a disc that fills for each spout, a larger pair for the breach
     const mark = (r, col) => {
-      const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.7, r, 44), new THREE.MeshBasicMaterial({ color: new THREE.Color(...col), transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
-      const fill = new THREE.Mesh(new THREE.CircleGeometry(r, 44), new THREE.MeshBasicMaterial({ color: new THREE.Color(col[0] * 0.6, col[1] * 0.6, col[2] * 0.6), transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide }));
+      const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.7, r, 44), new THREE.MeshBasicMaterial({ color: new THREE.Color(...col), transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }));
+      const fill = new THREE.Mesh(new THREE.CircleGeometry(r, 44), new THREE.MeshBasicMaterial({ color: new THREE.Color(col[0] * 0.6, col[1] * 0.6, col[2] * 0.6), transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }));
       for (const m of [ring, fill]) { m.rotation.x = -Math.PI / 2; m.frustumCulled = false; m.renderOrder = 3; m.visible = false; G.add(m); }
       return { ring, fill };
     };

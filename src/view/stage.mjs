@@ -3,29 +3,30 @@
 // shows it, interpolated between the last two physics steps so the picture is smooth at any frame rate.
 // Written 2026-11-13 by the yacht project session.
 import * as THREE from 'three';
-import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, DRAGON_XR } from '../sim/boss.mjs?v=6fe5086e';
-import * as W from '../sim/waves.mjs?v=6fe5086e';
-import { pointInto, wrapA } from '../sim/courses.mjs?v=6fe5086e';
-import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=6fe5086e';
-import { Sea } from './sea.mjs?v=6fe5086e';
-import { Post } from './post.mjs?v=6fe5086e';
-import { Lighter, CORNER } from './lighter.mjs?v=6fe5086e';
-import { Wake, Spray } from './fx.mjs?v=6fe5086e';
-import { loadYacht, BoatVisual } from './boats.mjs?v=6fe5086e';
-import { Scenery } from './scenery.mjs?v=6fe5086e';
-import { RescueView } from './rescue-view.mjs?v=6fe5086e';
-import { People, crewClip, tick, JACK, CAST_H, SIT_HIP } from './people.mjs?v=6fe5086e';
-import { BossView } from './boss-view.mjs?v=6fe5086e';
-import { LeviathanView } from './leviathan-view.mjs?v=6fe5086e';
-import { DeckView } from './deck-view.mjs?v=6fe5086e';
-import { FLEET } from './fleet.mjs?v=6fe5086e';
-import { Dash } from './dash.mjs?v=6fe5086e';
-import { shakePose, DEFAULT_FEEDBACK_SETTINGS } from '../ui/feedback.mjs?v=6fe5086e';
-import { makeJukung, makeLookout, tickJukung, tickLookout } from './jukung.mjs?v=6fe5086e';
-import { loadMonkeykingBoat, bindMonkeykingBoat, tickMonkeykingBoat } from './jukung-model.mjs?v=6fe5086e';
-import { makeRacingJukung, tickRacingJukung } from './jukung-racing.mjs?v=6fe5086e';
-import { JUKUNG_SPEC } from '../sim/jukung-spec.mjs?v=6fe5086e';
-import { BayView } from './bay-view.mjs?v=6fe5086e';
+import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, calmXrHeading, DRAGON_XR } from '../sim/boss.mjs?v=558f97a2';
+import * as W from '../sim/waves.mjs?v=558f97a2';
+import { pointInto, wrapA } from '../sim/courses.mjs?v=558f97a2';
+import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=558f97a2';
+import { Sea } from './sea.mjs?v=558f97a2';
+import { Post } from './post.mjs?v=558f97a2';
+import { Lighter, CORNER } from './lighter.mjs?v=558f97a2';
+import { Sooner } from './sooner.mjs?v=558f97a2';
+import { Wake, Spray } from './fx.mjs?v=558f97a2';
+import { loadYacht, BoatVisual } from './boats.mjs?v=558f97a2';
+import { Scenery } from './scenery.mjs?v=558f97a2';
+import { RescueView } from './rescue-view.mjs?v=558f97a2';
+import { People, crewClip, tick, JACK, CAST_H, SIT_HIP } from './people.mjs?v=558f97a2';
+import { BossView } from './boss-view.mjs?v=558f97a2';
+import { LeviathanView } from './leviathan-view.mjs?v=558f97a2';
+import { DeckView } from './deck-view.mjs?v=558f97a2';
+import { FLEET } from './fleet.mjs?v=558f97a2';
+import { Dash } from './dash.mjs?v=558f97a2';
+import { shakePose, DEFAULT_FEEDBACK_SETTINGS } from '../ui/feedback.mjs?v=558f97a2';
+import { makeJukung, makeLookout, tickJukung, tickLookout } from './jukung.mjs?v=558f97a2';
+import { loadMonkeykingBoat, bindMonkeykingBoat, tickMonkeykingBoat } from './jukung-model.mjs?v=558f97a2';
+import { makeRacingJukung, tickRacingJukung } from './jukung-racing.mjs?v=558f97a2';
+import { JUKUNG_SPEC } from '../sim/jukung-spec.mjs?v=558f97a2';
+import { BayView } from './bay-view.mjs?v=558f97a2';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
@@ -68,6 +69,7 @@ export class Stage {
     this.spray = new Spray(this.scene, { n: 1600 });
     this.lighter = new Lighter(r, this.scene, (low) => this.sea.setQuality({ nmap: true, foam: (low ? TIERS.low : this.tier).foam }));   // the lighter tier's graphics programs, made ahead of time
     this.fuller = new Lighter(r, this.scene, (own) => this.sea.setQuality({ nmap: true, foam: (own ? TIERS.mid : this.tier).foam }), { into: () => this.post.small(CORNER), passes: this.post.passes(CORNER) });   // on the lighter tier: those of the game's own
+    this.sooner = new Sooner(r, this.scene, () => this.ways());   // what the level has not shown yet
     this.hemi = new THREE.HemisphereLight(0xbcd8ff, 0x0b2a3a, 1); this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffffff, 2); this.scene.add(this.sun); this.scene.add(this.sun.target);
     this.scene.fog = new THREE.FogExp2(0xffffff, 0.002);
@@ -164,7 +166,7 @@ export class Stage {
       if (on) B.vis.setLivery(liveries[i] || 'pearl');
     });
     this.sea.setWaves(race.waves); this.scenery.setRace(race);
-    this.cam.h = null; this.cam.shake = 0; this.cam.drop = 0; this.cam.dip = 0;
+    this.cam.h = null; this.cam.shake = 0; this.cam.drop = 0; this.cam.dip = 0; this._xrH = null; this.sooner.forget();
   }
   // the ghost of a time trial: one more yacht, see-through, without wake or spray, posed from its own simulation
   setGhost(race) {
@@ -195,7 +197,7 @@ export class Stage {
     this.xrInput.fire = false; this.xrInput.flare = false; this.xrRig.add(this.dash.mesh);
     this.dashHome = { x: 0, y: 1.02, z: -0.72 };
     this.dash.mesh.position.set(this.dashHome.x, this.dashHome.y, this.dashHome.z); this.dash.mesh.rotation.set(-0.7, 0, 0); this.dash.mesh.scale.setScalar(1.5);
-    this.xr = true; this.xrBase = null; return r.xr.setSession(session).then(() => { this.xrBase = r.xr.getReferenceSpace(); this._stood.identity(); });
+    this.xr = true; this.xrBase = null; this._xrH = null; return r.xr.setSession(session).then(() => { this.xrBase = r.xr.getReferenceSpace(); this._stood.identity(); });
   }
   setXrCue(text, ms = 2200) {
     const line = String(text || '');
@@ -423,7 +425,7 @@ export class Stage {
       const b = R[i], B = this.boats[i], P = b.P;
       B.x = b.px + (b.x - b.px) * alpha; B.z = b.pz + (b.z - b.pz) * alpha; B.y = b.py + (b.y - b.py) * alpha;
       B.h = b.ph + wrapA(b.h - b.ph) * alpha; B.pitch = b.ppitch + (b.pitch - b.ppitch) * alpha; B.roll = b.proll + (b.roll - b.proll) * alpha; B.u = b.u;
-      B.rideY = B.y; B.camHeave = 0; B.camPitch = 0; B.camRoll = 0;
+      B.rideY = B.y; B.camHeave = 0; B.camPitch = 0; B.camRoll = 0; B.xrH = null;
       if (this.boss) {
         const scale = swellComfortScale({ xr: !!this.xr, comfort: this.swellComfort });
         const wave = (x, z) => crestAt(x, z, this.boss.pose, race.lapT) * scale;
@@ -436,6 +438,7 @@ export class Stage {
           this._vrHeave = dampVrHeave(this._vrHeave || 0, sY, dt);
           const cam = vrCameraFromSwell(this._vrHeave);
           B.camHeave = cam.heave; B.camPitch = 0; B.camRoll = 0;
+          B.xrH = this._xrH = calmXrHeading(this._xrH, B.h, P.turnRate * P.brakeTurn * Math.PI / 180, dt);   // where the player's floor looks: along the bow, but never faster round than the helm can turn the yacht
         }
         B.xrStand = DRAGON_XR;
       } else { this._vrHeave = 0; B.xrStand = null; }
@@ -599,10 +602,20 @@ export class Stage {
     S.fov += (fov - S.fov) * ease(dt, 0.3);
     if (Math.abs(cam.fov - S.fov) > 0.05) { cam.fov = S.fov; cam.updateProjectionMatrix(); }
   }
+  // the ways in which the picture is drawn: the one in use, and after it the one that the governor may change to (view/sooner.mjs). Each has graphics programs of its own; the target is what a hidden draw goes into
+  ways() {
+    const r = this.renderer, small = this.post.small(CORNER), screen = { key: 'screen', to: null }, picture = small ? { key: 'picture', to: small } : screen;
+    if (r.xr.isPresenting) return [{ key: 'headset', to: r.getRenderTarget() }];
+    const now = this.post.enabled ? picture : screen, soon = this.lighter.on ? screen : this.fuller.on ? picture : now;
+    return soon.key === now.key ? [now] : [now, soon];
+  }
+  // is something of the level still being made ready ahead of time? The governor does not count such a frame (main.mjs)
+  get preparing() { return this.sooner.busy || this.lighter.busy || this.fuller.busy; }
   render() {
-    const info = this.renderer.info; if (!this.renderer.xr.isPresenting) { this.lighter.frame(); this.fuller.frame(); }
+    const info = this.renderer.info, xr = this.renderer.xr.isPresenting; if (!this.sooner.frame() && !xr) { this.lighter.frame(); this.fuller.frame(); }   // things made ready ahead of time: one for each frame
     info.reset();
-    if (this.renderer.xr.isPresenting) { this.renderer.setRenderTarget(null); this.renderer.render(this.scene, this.camera); }   // the headset: both eyes, drawn straight
+    // the headset: both eyes, drawn straight into its own surface. three.js has turned to that surface before this frame began. setRenderTarget(null) turns to the canvas of the page, which no headset shows (builds 0.12.0 to 0.19.6 did that here).
+    if (xr) this.renderer.render(this.scene, this.camera);
     else this.post.render(this.scene, this.camera);
     this.stats.calls = info.render.calls; this.stats.triangles = info.render.triangles;
   }

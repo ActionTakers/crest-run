@@ -9,8 +9,8 @@
 // World and headings as in race-sim.mjs.
 // Lab (on 0.18.0): swim, swell and SIZE=5 were ported from an uncommitted 0.13.0-era boss.mjs
 // (sha256 f5f57bdb...d5fd). 0.18.0 import query strings and caller interfaces are kept.
-import { DT, BOOST, Race } from './race-sim.mjs?v=6fe5086e';
-import { buildCourse, wrapA } from './courses.mjs?v=6fe5086e';
+import { DT, BOOST, Race } from './race-sim.mjs?v=558f97a2';
+import { buildCourse, wrapA } from './courses.mjs?v=558f97a2';
 
 const DEG = Math.PI / 180;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -87,6 +87,18 @@ export function vrCameraFromSwell(dampedHeave, { max = VR_SWELL_HEAVE_MAX } = {}
   const h = Number.isFinite(dampedHeave) ? dampedHeave : 0;
   return { pitch: 0, roll: 0, heave: h < -max ? -max : h > max ? max : h };
 }
+// The way the headset's floor looks in the Worldbearer fight: along the bow, but it turns no faster than XR_TURN times the fastest
+// turn that the helm can give the yacht, which is the one with the brake on (rate, in radians a second: P.turnRate * P.brakeTurn).
+// Where the yacht is held off the dragon's flank (keepOut, below) the bow swings at up to 126 degrees a second on top of the helm's
+// own turn, and in a headset that is the whole world that turns, with nobody steering. The floor comes after the bow then; wherever
+// else the yacht sails it is the bow. prev: the way it looked in the last frame, or null when a fight begins and when a player comes
+// in: along the bow at once. dt: seconds of the game, so that it stands still in a pause.
+export const XR_TURN = 1;
+export function calmXrHeading(prev, h, rate, dt) {
+  if (!Number.isFinite(prev)) return h;
+  const left = wrapA(h - prev), most = XR_TURN * Math.max(0, rate) * Math.max(0, dt);
+  return Math.abs(left) <= most ? h : wrapA(prev + Math.sign(left) * most);
+}
 // Where the headset's feet stand on the yacht in the Worldbearer fight: a short way toward the bow, on the
 // centreline, on a low deck. Pitch and roll stay 0. The unsweelled boat Y (rideY) still carries the
 // base sea (measured ~0.47 m half-amplitude, dominant ~0.66 Hz over 60 s); the Iron Hawk deck damps
@@ -109,7 +121,7 @@ export function dragonXrRigPose(B, stand = DRAGON_XR) {
     z: B.z + fz * ahead + Math.sin(h) * side,
     pitch: 0,
     roll: 0,
-    yaw: Math.PI - h,
+    yaw: Math.PI - (Number.isFinite(B.xrH) ? B.xrH : h),                 // xrH: where the floor looks while it comes after the bow
   };
 }
 // Shortest gap from the player to a body cylinder, a crystal, or the head. Body uses the same
