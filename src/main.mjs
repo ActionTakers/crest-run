@@ -47,35 +47,35 @@
 // on the beach with nine lesson leaves a voyage; a Voyage tab in the menu; a film camera that travels with the boat.
 // 0.7.0 (the same day): each boat handles its own way (sim/boat-stats.mjs), a display inside the cockpit for the view from the
 // helm (view/dash.mjs), a fifth boat (the red catamaran without its lettering), and a ghost that remembers its boat.
-import { Stage, CAMS } from './view/stage.mjs?v=558f97a2';
-import { LIVERIES, LIVERY_KEYS } from './view/boats.mjs?v=558f97a2';
-import { OWNER, KING, JACK, crewFor } from './view/people.mjs?v=558f97a2';
-import { WORLDS } from './view/sky.mjs?v=558f97a2';
-import { getCourse, COURSE_DEFS, COURSE_KEYS, pointInto, wrapA, wrapS } from './sim/courses.mjs?v=558f97a2';
-import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encodeInputs, decodeInputs } from './sim/race-sim.mjs?v=558f97a2';
-import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=558f97a2';
-import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown } from './sim/boss.mjs?v=558f97a2';
-import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=558f97a2';
-import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep, thumbstickX } from './sim/deck.mjs?v=558f97a2';
-import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=558f97a2';
-import { makeVoyage, bayCourse, voyageSettings, voyageChoices, VOYAGES, VOYAGES_READY as VOYAGE_KEYS } from './sim/voyages.mjs?v=558f97a2';
+import { Stage, CAMS } from './view/stage.mjs?v=714517e9';
+import { LIVERIES, LIVERY_KEYS } from './view/boats.mjs?v=714517e9';
+import { OWNER, KING, JACK, crewFor } from './view/people.mjs?v=714517e9';
+import { WORLDS } from './view/sky.mjs?v=714517e9';
+import { getCourse, COURSE_DEFS, COURSE_KEYS, pointInto, wrapA, wrapS } from './sim/courses.mjs?v=714517e9';
+import { Race, defaultSettings, DT, TUNES, TUNE_KEYS, BOOST, SIM_VERSION, encodeInputs, decodeInputs } from './sim/race-sim.mjs?v=714517e9';
+import { Rescue, arenaCourse, rescueSettings, ARENA, RESCUE, S as SHARK } from './sim/rescue.mjs?v=714517e9';
+import { Boss, dragonCourse, bossSettings, DRAGON, BOSS as FIGHT, swellComfortScale, parseSwellQuery, toggleSwell, swellLabel, xrSwellButtonDown } from './sim/boss.mjs?v=714517e9';
+import { Leviathan, leviCourse, leviSettings, LEVI, FIGHT as LFIGHT, PHASES } from './sim/leviathan.mjs?v=714517e9';
+import { DeckFight, hawkCourse, hawkSettings, HAWK, DECK, HALVES, COASTAL_NAME, stickFlick, tiltLane, swipeStep, xrStickStep, thumbstickX } from './sim/deck.mjs?v=714517e9';
+import { deckHudSnapshot, deckRange, passCountdown, acquireAim, hawkMarker } from './ui/deck-hud.mjs?v=714517e9';
+import { makeVoyage, bayCourse, voyageSettings, voyageChoices, VOYAGES, VOYAGES_READY as VOYAGE_KEYS } from './sim/voyages.mjs?v=714517e9';
 const VOYAGES_READY_ALL = VOYAGE_KEYS;
-import { FLEET, FLEET_KEYS, rivalBoats } from './view/fleet.mjs?v=558f97a2';
-import { BOAT_STATS, boatTweak } from './sim/boat-stats.mjs?v=558f97a2';
-import { Governor, RefreshWatch, measureRefresh } from './sim/governor.mjs?v=558f97a2';
-import * as PR from './sim/progress.mjs?v=558f97a2';
-import { Controls } from './ui/controls.mjs?v=558f97a2';
-import { Sound } from './ui/sound.mjs?v=558f97a2';
-import * as PF from './ui/platform.mjs?v=558f97a2';
-import { createFeedback, showEdge } from './ui/feedback.mjs?v=558f97a2';
-import { deckHapticName, deckEdge, deckDirection } from './ui/crest-feedback.mjs?v=558f97a2';
+import { FLEET, FLEET_KEYS, rivalBoats } from './view/fleet.mjs?v=714517e9';
+import { BOAT_STATS, boatTweak } from './sim/boat-stats.mjs?v=714517e9';
+import { Governor, RefreshWatch, measureRefresh } from './sim/governor.mjs?v=714517e9';
+import * as PR from './sim/progress.mjs?v=714517e9';
+import { Controls } from './ui/controls.mjs?v=714517e9';
+import { Sound } from './ui/sound.mjs?v=714517e9';
+import * as PF from './ui/platform.mjs?v=714517e9';
+import { createFeedback, showEdge } from './ui/feedback.mjs?v=714517e9';
+import { deckHapticName, deckEdge, deckDirection } from './ui/crest-feedback.mjs?v=714517e9';
 // 0.18.1 (2026-12-11, the yacht project session, on the owner's word of that day): seven repairs of what the smoke test found on
 // 0.18.0. The course screen's foot is three rows, so the course cards keep their height and RACE stays on the screen of a small
 // phone; beside the yacht's colours the button that steps through the boats of the fleet is back; the settings stand on two
 // pages that each fit without scrolling; the result panel and the clock keep their own line height (css/game.css); the model
 // jukung carries the round monkey as its lookout on a voyage (view/stage.mjs, view/jukung.mjs).
-import { BAY_SAVE_KEY, BAY_JOURNEYS, makeBaySave, bayProgress } from './ui/bay-flow.mjs?v=558f97a2';
-import { makeSailingLesson, advanceSailingLesson } from './sim/sailing-lesson.mjs?v=558f97a2';
+import { BAY_SAVE_KEY, BAY_JOURNEYS, makeBaySave, bayProgress } from './ui/bay-flow.mjs?v=714517e9';
+import { makeSailingLesson, advanceSailingLesson } from './sim/sailing-lesson.mjs?v=714517e9';
 
 // 0.19.1 (2026-12-12, the yacht project session, on the owner's word of that day): build 0.19.0 of the public line (the first boss
 // as a swimming boss, the calmer swell for the headset, the headset entry of that fight and its guard) together with the repairs
@@ -95,9 +95,12 @@ import { makeSailingLesson, advanceSailingLesson } from './sim/sailing-lesson.mj
 // surface; since build 0.12.0 it went into the canvas of the page, which a headset does not show. And along the first boss the view in the
 // headset turns no faster than the helm can turn the yacht (sim/boss.mjs, calmXrHeading). And what a level has not shown yet goes to the
 // graphics card while the level starts, not in the frame in which it comes into the picture (view/sooner.mjs).
-// 0.19.8 (2026-12-28, the cloud session, on the owner's word of that day): build 0.19.7 with the lighter pictures of branch claude-lighter-pictures: the panel
-// in the cockpit goes to the graphics card only when its text changed, see-through things with two sides are drawn once, and the rules warm up while the game loads.
-export const VERSION = 'crest-run 0.19.8', BUILD = '2026-12-28 #558f97a2';
+// 0.19.8 (2026-12-28, on the owner's word of that day): build 0.19.7 with lighter pictures: the panel in the cockpit goes to the graphics card only
+// when its text changed, see-through things with two sides are drawn once (on the deck, in the Leviathan's level and in the voyages; not yet along
+// the first boss), and the rules warm up while the game loads.
+// 0.19.9 (2026-12-29): the governor hears the frames again in the headset, and after Low and back to Auto in the settings. What was being made ready
+// for another tier when it was switched off kept it silent for the rest of the session (view/stage.mjs, preparing).
+export const VERSION = 'crest-run 0.19.9', BUILD = '2026-12-29 #714517e9';
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const BAY_GAME = document.body.dataset.game === 'bay';

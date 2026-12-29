@@ -3,30 +3,30 @@
 // shows it, interpolated between the last two physics steps so the picture is smooth at any frame rate.
 // Written 2026-11-13 by the yacht project session.
 import * as THREE from 'three';
-import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, calmXrHeading, DRAGON_XR } from '../sim/boss.mjs?v=558f97a2';
-import * as W from '../sim/waves.mjs?v=558f97a2';
-import { pointInto, wrapA } from '../sim/courses.mjs?v=558f97a2';
-import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=558f97a2';
-import { Sea } from './sea.mjs?v=558f97a2';
-import { Post } from './post.mjs?v=558f97a2';
-import { Lighter, CORNER } from './lighter.mjs?v=558f97a2';
-import { Sooner } from './sooner.mjs?v=558f97a2';
-import { Wake, Spray } from './fx.mjs?v=558f97a2';
-import { loadYacht, BoatVisual } from './boats.mjs?v=558f97a2';
-import { Scenery } from './scenery.mjs?v=558f97a2';
-import { RescueView } from './rescue-view.mjs?v=558f97a2';
-import { People, crewClip, tick, JACK, CAST_H, SIT_HIP } from './people.mjs?v=558f97a2';
-import { BossView } from './boss-view.mjs?v=558f97a2';
-import { LeviathanView } from './leviathan-view.mjs?v=558f97a2';
-import { DeckView } from './deck-view.mjs?v=558f97a2';
-import { FLEET } from './fleet.mjs?v=558f97a2';
-import { Dash } from './dash.mjs?v=558f97a2';
-import { shakePose, DEFAULT_FEEDBACK_SETTINGS } from '../ui/feedback.mjs?v=558f97a2';
-import { makeJukung, makeLookout, tickJukung, tickLookout } from './jukung.mjs?v=558f97a2';
-import { loadMonkeykingBoat, bindMonkeykingBoat, tickMonkeykingBoat } from './jukung-model.mjs?v=558f97a2';
-import { makeRacingJukung, tickRacingJukung } from './jukung-racing.mjs?v=558f97a2';
-import { JUKUNG_SPEC } from '../sim/jukung-spec.mjs?v=558f97a2';
-import { BayView } from './bay-view.mjs?v=558f97a2';
+import { crestAt, swellComfortScale, dampVrHeave, vrCameraFromSwell, calmXrHeading, DRAGON_XR } from '../sim/boss.mjs?v=714517e9';
+import * as W from '../sim/waves.mjs?v=714517e9';
+import { pointInto, wrapA } from '../sim/courses.mjs?v=714517e9';
+import { Sky, WORLDS, makeNoiseTexture } from './sky.mjs?v=714517e9';
+import { Sea } from './sea.mjs?v=714517e9';
+import { Post } from './post.mjs?v=714517e9';
+import { Lighter, CORNER } from './lighter.mjs?v=714517e9';
+import { Sooner } from './sooner.mjs?v=714517e9';
+import { Wake, Spray } from './fx.mjs?v=714517e9';
+import { loadYacht, BoatVisual } from './boats.mjs?v=714517e9';
+import { Scenery } from './scenery.mjs?v=714517e9';
+import { RescueView } from './rescue-view.mjs?v=714517e9';
+import { People, crewClip, tick, JACK, CAST_H, SIT_HIP } from './people.mjs?v=714517e9';
+import { BossView } from './boss-view.mjs?v=714517e9';
+import { LeviathanView } from './leviathan-view.mjs?v=714517e9';
+import { DeckView } from './deck-view.mjs?v=714517e9';
+import { FLEET } from './fleet.mjs?v=714517e9';
+import { Dash } from './dash.mjs?v=714517e9';
+import { shakePose, DEFAULT_FEEDBACK_SETTINGS } from '../ui/feedback.mjs?v=714517e9';
+import { makeJukung, makeLookout, tickJukung, tickLookout } from './jukung.mjs?v=714517e9';
+import { loadMonkeykingBoat, bindMonkeykingBoat, tickMonkeykingBoat } from './jukung-model.mjs?v=714517e9';
+import { makeRacingJukung, tickRacingJukung } from './jukung-racing.mjs?v=714517e9';
+import { JUKUNG_SPEC } from '../sim/jukung-spec.mjs?v=714517e9';
+import { BayView } from './bay-view.mjs?v=714517e9';
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
@@ -609,8 +609,8 @@ export class Stage {
     const now = this.post.enabled ? picture : screen, soon = this.lighter.on ? screen : this.fuller.on ? picture : now;
     return soon.key === now.key ? [now] : [now, soon];
   }
-  // is something of the level still being made ready ahead of time? The governor does not count such a frame (main.mjs)
-  get preparing() { return this.sooner.busy || this.lighter.busy || this.fuller.busy; }
+  // is something of the level still being made ready ahead of time? The governor does not count such a frame (main.mjs). Only what is switched on counts: what is off does no work, and keeps its list for as long as it is off (lighter and fuller in the headset and with a fixed quality)
+  get preparing() { const { sooner, lighter, fuller } = this; return (sooner.on && sooner.busy) || (lighter.on && lighter.busy) || (fuller.on && fuller.busy); }
   render() {
     const info = this.renderer.info, xr = this.renderer.xr.isPresenting; if (!this.sooner.frame() && !xr) { this.lighter.frame(); this.fuller.frame(); }   // things made ready ahead of time: one for each frame
     info.reset();

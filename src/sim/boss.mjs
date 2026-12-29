@@ -9,8 +9,8 @@
 // World and headings as in race-sim.mjs.
 // Lab (on 0.18.0): swim, swell and SIZE=5 were ported from an uncommitted 0.13.0-era boss.mjs
 // (sha256 f5f57bdb...d5fd). 0.18.0 import query strings and caller interfaces are kept.
-import { DT, BOOST, Race } from './race-sim.mjs?v=558f97a2';
-import { buildCourse, wrapA } from './courses.mjs?v=558f97a2';
+import { DT, BOOST, Race } from './race-sim.mjs?v=714517e9';
+import { buildCourse, wrapA } from './courses.mjs?v=714517e9';
 
 const DEG = Math.PI / 180;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);

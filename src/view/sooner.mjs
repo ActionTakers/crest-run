@@ -18,7 +18,7 @@
 // shown at once is not seen ahead. Tests: tests/sooner.test.mjs, tools/smoke.mjs (part o). Written 2026-12-26 by the yacht project
 // session.
 import * as THREE from 'three';
-import { CORNER, there, everywhere } from './lighter.mjs?v=558f97a2';
+import { CORNER, there, everywhere } from './lighter.mjs?v=714517e9';
 
 const NONE = [];
 function pictures(o, out = []) {
